@@ -31,7 +31,7 @@
 
 ## Introduction
 
-Hitachi Virtual Storage Platform One Block Storage Provider for HashiCorp Terraform 2.4.
+Hitachi Virtual Storage Platform One Block Storage Provider for HashiCorp Terraform 2.5.
 
 Hitachi Virtual Storage Platform One Block Storage Provider for HashiCorp Terraform enables
 IT and data center administrators to automate and manage the configuration of Hitachi block
@@ -54,7 +54,7 @@ sources and resources.
 terraform {
   required_providers {
     hitachi = {
-      version = "2.4"
+      version = "2.5"
       source = "localhost/hitachi-vantara/hitachi"
     }
   }
@@ -77,7 +77,7 @@ Terraform data sources/resources modules.
 terraform {
   required_providers {
     hitachi = {
-    version = "2.4.0"
+    version = "2.5.0"
     source  = "localhost/hitachi-vantara/hitachi"
     }
   }
@@ -99,7 +99,7 @@ provider "hitachi" {
 terraform {
   required_providers {
     hitachi = {
-      version = "2.4"
+      version = "2.5"
       source = "localhost/hitachi-vantara/hitachi"
     }
   }
@@ -152,20 +152,18 @@ integrity.
 
 | VSP block storage systems | Microcode/Firmware |
 |---------------------------|--------------------|
-| VSP One Block 24 | A3-05-21-40/00 SVOS 10.5.2|
-| VSP One Block 26 | A3-05-21-40/00 SVOS 10.5.2 |
-| VSP One Block 28 | A3-05-21-40/00 SVOS 10.5.2 |
-| VSP One Block 85 | A0-05-41-00_01 SVOS 10.5.3 |
-| VSP 5100, 5500, 5100H, 5500H (SAS) | 90-09-31-00/00 SVOS 9.8.7|
-| VSP 5200, 5600, 5200H, 5600H (SAS) | 90-09-31-00/00 SVOS 9.8.7|
-| VSP 5100, 5500, 5100H, 5500H (NVMe)    | 90-09-31-00/00 SVOS 9.8.7  |
-| VSP 5200, 5600, 5200H, 5600H (NVMe)    | 90-09-31-00/00 SVOS 9.8.7  |
-| VSP E590, VSP E790 | 93-07-30-x0/00 SVOS 9.8.7 |
-| VSP E990 | 93-07-30-x0/00 SVOS 9.8.7 |
-| VSP E1090 | 93-07-30-x0/00 SVOS 9.8.7 |
-| VSP F350, VSP F370, VSP F700, VSP F900 | 88-08-20-x0/00 SVOS 9.6.0 |
-| VSP G370, VSP G700, VSP G900 | 88-08-20-x0/00 SVOS 9.6.0 |
-| VSP G350 | 88-08-20-x0/00 SVOS 9.6.0 |
+| VSP One Block 24 | A3-05-42-40/00 SVOS 10.5.4 |
+| VSP One Block 26 | A3-05-42-40/00 SVOS 10.5.4 |
+| VSP One Block 28 | A3-05-42-40/00 SVOS 10.5.4 |
+| VSP One Block 85 | A0-05-42-00/00 SVOS 10.5.3 |
+| VSP 5100, 5500, 5100H, 5500H (SAS) | 90-09-29-00/00 SVOS 9.8.7 |
+| VSP 5200, 5600, 5200H, 5200H (SAS) | 90-09-29-00/00 SVOS 9.8.7 |
+| VSP E590, VSP E790 | 93-07-29-40/00 SVOS 9.8.7 |
+| VSP E990 | 93-07-29-60/00 SVOS 9.8.7 |
+| VSP E1090 | 93-07-29-80/00 SVOS 9.8.7 |
+| VSP F350, VSP F370, VSP F700, FSP F900 | 88-08-14-x0/00 SVOS 9.6.0 |
+| VSP G370, VSP G700, VSP G900 | 88-08-14-x0/00 SVOS 9.6.0 |
+| VSP G350 | 88-08-15-20/01 |
 
 The listed microcode versions are the minimum versions.
 
@@ -188,12 +186,12 @@ user credentials:
 
 | Category | Details |
 |----------|---------|
-| Software | Terraform - version 1.14.4 or higher |
+| Software | Terraform - version 1.17 or higher |
 | Host | VSP One Block Storage Provider for HashiCorp Terraform |
 | CPU/vCPUs | 2 |
 | Physical Memory | 8 GB |
 | Hard Disk | 30 GB |
-| Supported Operating Systems | Red Hat: 8.x, 9.1, 9.2, Oracle Enterprise Linux (OEL): 8.x, 9.1, 9.2 |
+| Supported Operating Systems | Red Hat: 8.10, 9.2, 9.3, 9.4, 9.6, 9.8, Oracle Enterprise Linux (OEL): 8.10, 9.2, 9.3, 9.4, 9.6, 9.8 |
 
 Hitachi recommends that you update the operating system with the latest software packages.
 
@@ -201,7 +199,7 @@ Hitachi recommends that you update the operating system with the latest software
 
 Ensure the following are installed:
 - `jq`
-- `terraform` (>= 1.14.0)
+- `terraform` (>= 1.17)
 - `uuidgen`
 - Standard runtime libraries (`glibc`, etc.)
 
@@ -223,7 +221,7 @@ cd <your hitachi terraform source code directory>
 
 Example output path:
 ```
-./rpmbuild/RPMS/x86_64/HV_Storage_Terraform-02.4-19.x86_64.rpm
+./rpmbuild/RPMS/x86_64/HV_Storage_Terraform-02.5-19.x86_64.rpm
 ```
 
 ### Build without RPM (for Developers)
@@ -249,18 +247,18 @@ Verify the Prequisites and dependencies
 1. From the Hitachi Vantara Support Portal (https://support.hitachivantara.com/en/anonymous-dashboard.html) 
 Downloads page (login credentials required), search for terraform, click Hardware Download, and then 
 download the VSP One Block Storage Provider for HashiCorp Terraform file. The Terraform modules are version
-2.4.
+2.5.
 
 2. Extract the following file from the distribution media kit installation TAR file:
-HV_Storage_Terraform-02.4-XX.x86_64.tar.gz file.
+HV_Storage_Terraform-02.5-XX.x86_64.tar.gz file.
 
 3. Extract the installation rpm file on the Linux server using the following command:
 
 ```bash
-tar -zxvf HV_Storage_Terraform-02.4-XX.x86_64.tar.gz
+tar -zxvf HV_Storage_Terraform-02.5-XX.x86_64.tar.gz
 ```
 
-4. Upload the HV_Storage_Terraform-02.4-XX.x86_64.rpm file to the Linux host
+4. Upload the HV_Storage_Terraform-02.5-XX.x86_64.rpm file to the Linux host
 where you want to install VSP One Block Storage Provider for HashiCorp Terraform.
 
 5. Install VSP One Block Storage Provider for HashiCorp Terraform.
@@ -268,7 +266,7 @@ where you want to install VSP One Block Storage Provider for HashiCorp Terraform
 - Enter:
 
 ```bash
-yum localinstall ./HV_Storage_Terraform-02.4-XX.x86_64.rpm
+yum localinstall ./HV_Storage_Terraform-02.5-XX.x86_64.rpm
 ```
 
 When prompted, input y to continue installation.
@@ -293,7 +291,7 @@ Preparing...                          ################################# [100%]
 [Tue Jun 17 11:13:25 EDT 2025] Starting pre-install checks
 [Tue Jun 17 11:13:27 EDT 2025] Pre-install checks passed
 Updating / installing...
-   1:HV_Storage_Terraform-02.4.0-50     ################################# [100%]
+   1:HV_Storage_Terraform-02.5.0-50     ################################# [100%]
 [Tue Jun 17 11:13:28 EDT 2025] Starting installation of HV_Storage_Terraform
 [Tue Jun 17 11:13:28 EDT 2025] WARN: Overwriting existing directories under /opt/hitachi/terraform
 [Tue Jun 17 11:13:28 EDT 2025] Installing terraform plugin for user1
@@ -313,13 +311,13 @@ Log:
 Verify:
 ```bash
 # Check the plugin terraform-provider-hitachi version (-v or --version)
-cd ~/.terraform.d/plugins/localhost/hitachi-vantara/hitachi/2.4.0/linux_amd64
+cd ~/.terraform.d/plugins/localhost/hitachi-vantara/hitachi/2.5.0/linux_amd64
 ./terraform-provider-hitachi -v
 ```
 
 Example Output:
 ```text
-Hitachi Terraform Provider version: 2.4
+Hitachi Terraform Provider version: 2.5
 ```
 
 ---
@@ -335,7 +333,7 @@ terraform providers
 
 Example output:
 ```text
-provider[localhost/hitachi-vantara/hitachi] ~> 2.4
+provider[localhost/hitachi-vantara/hitachi] ~> 2.5
 ```
 
 ---
@@ -373,7 +371,7 @@ directory.
 ```
 [Tue Jun 17 11:13:14 EDT 2025] Starting uninstallation of HV_Storage_Terraform
 [Tue Jun 17 11:13:14 EDT 2025] WARN: Deleting /opt/hitachi/terraform and contents
-[Tue Jun 17 11:13:14 EDT 2025] Erasing terraform plugin 2.4.0 for user1
+[Tue Jun 17 11:13:14 EDT 2025] Erasing terraform plugin 2.5.0 for user1
 [Tue Jun 17 11:13:14 EDT 2025] Removing install directory /opt/hitachi/terraform
 [Tue Jun 17 11:13:14 EDT 2025] Erase complete
 [Tue Jun 17 11:13:14 EDT 2025] Uninstallation complete
@@ -404,6 +402,209 @@ Under `/opt/hitachi/terraform`:
 
 ---
 
+## VSP One Block bulk server and volume examples
+
+The following examples are based on a VSP One Block storage test. The
+nicknames and server configuration have been adapted for illustration; other
+output values are from the test. The test resources were removed after
+verification, so the recorded IDs are no longer available. Replace the serial,
+pool ID, and nicknames with values suitable for your storage. Do not copy the
+commands and configurations unchanged into a production environment.
+
+Use a separate Terraform working directory for each example, configure the
+`hitachi_vsp_one_provider` as shown in the
+[provider documentation](docs/index.md),
+and supply the credentials through variables. Do not put credentials in the
+resource configuration.
+
+### Create bulk servers
+
+This example creates two iSCSI servers:
+
+```hcl
+resource "hitachi_vsp_one_servers" "test" {
+  serial = 810045
+
+  servers {
+    server_nickname = "tf-server-01"
+    protocol        = "iSCSI"
+    os_type         = "Linux"
+  }
+
+  servers {
+    server_nickname = "tf-server-02"
+    protocol        = "iSCSI"
+    os_type         = "Linux"
+  }
+}
+
+output "server_details" {
+  value = hitachi_vsp_one_servers.test.data[0].servers
+}
+```
+
+Run `terraform init`, then `terraform plan -out=server.tfplan` and inspect the
+plan before running `terraform apply server.tfplan`. The test plan reported:
+
+```text
+Plan: 1 to add, 0 to change, 0 to destroy.
+```
+
+The captured apply output included the following resource ID
+(provider and telemetry warnings are omitted):
+
+```text
+hitachi_vsp_one_servers.test: Creation complete after 3s [id=810045-52,53]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+```
+
+Server details based on the captured Terraform state, with illustrative
+nicknames (provider output, not the raw storage API response):
+
+```json
+[
+  {
+    "has_non_fullmesh_lu_paths": false,
+    "has_unaligned_os_type_options": false,
+    "has_unaligned_os_types": false,
+    "is_inconsistent": false,
+    "is_reserved": false,
+    "nickname": "tf-server-01",
+    "number_of_paths": 0,
+    "number_of_volumes": 0,
+    "os_type": "Linux",
+    "os_type_options": [
+      68
+    ],
+    "paths": [],
+    "protocol": "iSCSI",
+    "server_id": 52,
+    "total_capacity_in_mib": 0,
+    "used_capacity_in_mib": 0
+  },
+  {
+    "has_non_fullmesh_lu_paths": false,
+    "has_unaligned_os_type_options": false,
+    "has_unaligned_os_types": false,
+    "is_inconsistent": false,
+    "is_reserved": false,
+    "nickname": "tf-server-02",
+    "number_of_paths": 0,
+    "number_of_volumes": 0,
+    "os_type": "Linux",
+    "os_type_options": [
+      68
+    ],
+    "paths": [],
+    "protocol": "iSCSI",
+    "server_id": 53,
+    "total_capacity_in_mib": 0,
+    "used_capacity_in_mib": 0
+  }
+]
+```
+
+In your own working directory, `terraform output -json server_details` displays
+the current detailed output after apply.
+
+For new HBAs and paths, use separate
+[`hitachi_vsp_one_server_hba`](docs/resources/vsp_one_server_hba.md) and
+[`hitachi_vsp_one_server_path`](docs/resources/vsp_one_server_path.md)
+resources. See the [HBA documentation](docs/resources/vsp_one_server_hba.md)
+and [path documentation](docs/resources/vsp_one_server_path.md)
+for a multi-server workflow, and the
+[bulk server documentation](docs/resources/vsp_one_servers.md)
+for server update restrictions.
+
+### Create bulk volumes
+
+In a separate working directory, this example creates two 1,024 MiB volumes in
+pool 6. The output reads `volume_details`, which includes storage-reported
+capacity and saving information:
+
+```hcl
+resource "hitachi_vsp_one_volumes" "test" {
+  serial = 810045
+
+  volumes {
+    nickname = "tf-volume-01"
+    capacity = 1024
+    pool_id  = 6
+  }
+
+  volumes {
+    nickname = "tf-volume-02"
+    capacity = 1024
+    pool_id  = 6
+  }
+}
+
+output "volumes" {
+  value = hitachi_vsp_one_volumes.test.volume_details
+}
+```
+
+Run `terraform init`, then `terraform plan -out=volume.tfplan` and inspect the
+plan before running `terraform apply volume.tfplan`. The test plan reported:
+
+```text
+Plan: 1 to add, 0 to change, 0 to destroy.
+```
+
+The following output is based on the captured apply, with illustrative
+nicknames (provider and telemetry warnings are omitted):
+
+```text
+hitachi_vsp_one_volumes.test: Creation complete after 5s [id=810045-267,268]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+volumes = tolist([
+  {
+    "capacity_saving_progress" = -1
+    "capacity_saving_status" = "Disabled"
+    "compression_acceleration" = false
+    "free_capacity_mb" = 1024
+    "is_data_reduction_share_enabled" = false
+    "nickname" = "tf-volume-01"
+    "number_of_connecting_servers" = 0
+    "number_of_snapshots" = 0
+    "pool_id" = 6
+    "pool_name" = "terraform_sandeep_devtesting-01"
+    "saving_setting" = "DISABLE"
+    "total_capacity_mb" = 1024
+    "used_capacity_mb" = 0
+    "volume_id" = 267
+  },
+  {
+    "capacity_saving_progress" = -1
+    "capacity_saving_status" = "Disabled"
+    "compression_acceleration" = false
+    "free_capacity_mb" = 1024
+    "is_data_reduction_share_enabled" = false
+    "nickname" = "tf-volume-02"
+    "number_of_connecting_servers" = 0
+    "number_of_snapshots" = 0
+    "pool_id" = 6
+    "pool_name" = "terraform_sandeep_devtesting-01"
+    "saving_setting" = "DISABLE"
+    "total_capacity_mb" = 1024
+    "used_capacity_mb" = 0
+    "volume_id" = 268
+  },
+])
+```
+
+Output values and IDs depend on the storage system. Review the
+[bulk volume documentation](docs/resources/vsp_one_volumes.md)
+for import, update, and deletion restrictions. Destroying a bulk resource
+deletes its managed servers or volumes; inspect the plan before applying.
+
+---
+
 ## Storage configuration operations
 
 This section provides an example of how to perform the following tasks:
@@ -427,7 +628,7 @@ Verify that the provider file is configured. For example:
 terraform {
   required_providers {
     hitachi = {
-      version = "2.4"
+      version = "2.5"
       source = "localhost/hitachi-vantara/hitachi"
     }
   }
@@ -449,7 +650,7 @@ Initializing the backend...
 Initializing provider plugins...
 - Reusing previous version of localhost/hitachi-vantara/hitachi from the dependency
 lock file
-- Using previously-installed localhost/hitachi-vantara/hitachi v2.4
+- Using previously-installed localhost/hitachi-vantara/hitachi v2.5
 
 Terraform has been successfully initialized!
 
@@ -1393,8 +1594,8 @@ register storage node: hitachi_vosb_storage_node (Resource)
 
 ## Terraform Compatibility
 
-Tested with:
-- Terraform >= v1.14.4
+Required version:
+- Terraform >= v1.17
 
 ---
 

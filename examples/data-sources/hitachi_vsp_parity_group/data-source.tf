@@ -15,7 +15,7 @@
 #
 
 data "hitachi_vsp_parity_group" "myparitygroup" {
-  serial = 12345
+  serial = var.serial_number
   parity_group_id = "1-1"
 }
 

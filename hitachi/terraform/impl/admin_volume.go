@@ -205,18 +205,33 @@ func ResourceAdminVolumeRead(d *schema.ResourceData) diag.Diagnostics {
 		return diag.FromErr(err)
 	}
 
-	volInfos, existingIDs, err := recObj.ReconcileReadAdminVolumes(ids)
+	volInfos, missingIDs, err := recObj.ReconcileReadAdminVolumes(ids)
 	if err != nil {
-		if strings.Contains(err.Error(), "no existing volumes found") {
-			d.SetId("") // Terraform will recreate them
-			return diag.Diagnostics{{
-				Severity: diag.Warning,
-				Summary:  "All volumes missing",
-				Detail:   err.Error(),
-			}}
-		}
 		d.SetId("") // this will do terraform update, and create all missing vols
 		return diag.FromErr(err)
+	}
+
+	// If all volumes are missing (missingIDs == ids), the function returns nil
+	// volInfos and all ids in missingIDs with err=nil.
+	if len(missingIDs) == len(ids) {
+		d.SetId("")
+		return diag.Diagnostics{{
+			Severity: diag.Warning,
+			Summary:  "All volumes missing",
+			Detail:   fmt.Sprintf("None of the %d requested volumes were found; resource will be recreated.", len(ids)),
+		}}
+	}
+
+	// Derive existingIDs from the requested IDs minus any missing ones.
+	existingIDs := make([]int, 0, len(ids))
+	missingSet := make(map[int]bool, len(missingIDs))
+	for _, id := range missingIDs {
+		missingSet[id] = true
+	}
+	for _, id := range ids {
+		if !missingSet[id] {
+			existingIDs = append(existingIDs, id)
+		}
 	}
 
 	var diags diag.Diagnostics

@@ -32,7 +32,7 @@ Datasource to show snapshot info within a specific P-VOL LDEV range in Hitachi V
 #
 
 data "hitachi_vsp_snapshots" "snapshot" {
-  serial  = 12345
+  serial  = var.serial_number
   start_pvol_ldev_id = 5828
   # or
   # start_pvol_ldev_id_hex = "0X16C4"

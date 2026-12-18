@@ -19,7 +19,7 @@
 #
 # During create:
 #   - "volume_id" must not be specified.
-#   - "compression_acceleration" is ignored.
+#   - Do not set compression_acceleration = true; it is rejected during create.
 #   - "number_of_volumes" defaults to 1 if omitted.
 #   - "nickname_param" defines the base name and optional numeric suffix.
 #   - "capacity_saving" and "is_data_reduction_share_enabled" configure data reduction.
@@ -38,9 +38,11 @@
 #       • capacity (increase only)
 #       • capacity_saving and compression_acceleration (optional)
 #       • nickname_param (for nickname changes)
-#   - "compression_acceleration" is optional during update and ignored during create.
+#   - "compression_acceleration" is optional during update.
 #   - "is_data_reduction_share_enabled" cannot be updated.
 #   - Update modifies one volume but returns information for all volumes in the state.
+#
+# Before deleting volumes, ensure none are attached to any servers.
 #
 # Note:
 #   The Terraform "destroy" command operates on the Terraform state (tfstate),
@@ -96,37 +98,19 @@ output "volume_count" {
 
 
 # -------------------------------------
-# Example: Update
+# Example: Update an existing managed resource
 # -------------------------------------
-# Specify "volume_id" (required) and omit "number_of_volumes". Only one volume can be updated at a time.
-# You can increase capacity, change capacity_saving/compression_acceleration, or nickname parameters.
-resource "hitachi_vsp_one_volume" "volume_update" {
-  serial   = var.serial_number
-  pool_id  = 0
-  capacity = "15G"
-
-  nickname_param {
-    base_name        = "newbasename"
-    start_number     = 5
-    number_of_digits = 2
-  }
-
-  volume_id = 6770 ##### required for update
-  # or
-  # volume_id_hex = "0X1A6"   ##### optional for update  
-  # number_of_volumes = 2  ##### must not be specified for update
-  capacity_saving                 = "DEDUPLICATION_AND_COMPRESSION"
-  compression_acceleration        = true ##### optional for update, ignored for create
-  is_data_reduction_share_enabled = true
-}
-
-output "volume_info" {
-  value = hitachi_vsp_one_volume.volume_update.volumes_info
-}
-
-output "volume_count" {
-  value = hitachi_vsp_one_volume.volume_update.volume_count
-}
+# Modify the existing "volume" resource after creation or import; do not create
+# a new Terraform resource for this update. Set volume_id or volume_id_hex to
+# one of its managed IDs and omit number_of_volumes. For example, replace the
+# above resource's settings with the desired values and add:
+#
+#   volume_id                = 6770 # replace with an ID from its state
+#   capacity_saving          = "DEDUPLICATION_AND_COMPRESSION"
+#   compression_acceleration = true
+#
+# Review the plan before applying. A new resource cannot use these update-only
+# fields on create. Import an existing volume first if it is not already managed.
 
 
 ################################################################################
@@ -145,11 +129,8 @@ output "volume_count" {
 
 # Minimal skeleton block required for `terraform import`.
 # Create this block in your .tf before running the import command.
-resource "hitachi_vsp_one_volume" "imported" {}
-
-output "imported_volume_id" {
-  value = hitachi_vsp_one_volume.imported.id
-}
+# resource "hitachi_vsp_one_volume" "imported" {}
+#
+# After import, replace the skeleton with configuration matching the imported
+# volume and review the plan. Destroying the resource deletes managed volumes.
 ################################################################################
-
-

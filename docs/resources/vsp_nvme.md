@@ -59,14 +59,14 @@ Vsp NVM Subsystem Resource: Manages NVMe subsystems, including port assignments,
 # Step 1: Define a 'skeleton' resource block in your .tf file. 
 #         At minimum, the 'serial' must be defined for config-assisted imports.
 #
-#         resource "hitachi_vsp_nvm_subsystem" "my_nvme" {
-#           serial = 810045
+#         resource "hitachi_vsp_nvme" "my_nvme" {
+#           serial = var.serial_number
 #         }
 #
 # Step 2: Run the import command.
-#         terraform import hitachi_vsp_nvm_subsystem.example <serial>/<nvm_subsystem_id>
+#         terraform import hitachi_vsp_nvme.example <serial>/<nvm_subsystem_id>
 #         Example:         
-#         terraform import hitachi_vsp_nvm_subsystem.my_nvme 810045/15
+#         terraform import hitachi_vsp_nvme.my_nvme 810045/15
 #
 # Step 3: Run 'terraform plan'. 
 #         Terraform will output the current configuration as it exists on the 
@@ -78,18 +78,18 @@ Vsp NVM Subsystem Resource: Manages NVMe subsystems, including port assignments,
 ################################################################################
 # Minimal skeleton block required for `terraform import`.
 # Create this block in your .tf before running the import command.
-resource "hitachi_vsp_nvm_subsystem" "imported" {
-  serial = 810045
+resource "hitachi_vsp_nvme" "imported" {
+  serial = var.serial_number
 }
 
 output "imported_nvme_id" {
-  value = hitachi_vsp_nvm_subsystem.imported.id
+  value = hitachi_vsp_nvme.imported.id
 }
 ################################################################################
 # Example: Basic NVMe Auto-assigned ID
 ################################################################################
 resource "hitachi_vsp_nvme" "basic_nvme" {
-  serial = 810045
+  serial = var.serial_number
 }
 
 output "basic_nvme_out" {
@@ -100,7 +100,7 @@ output "basic_nvme_out" {
 # Example: Basic NVMe Explicit ID
 ################################################################################
 resource "hitachi_vsp_nvme" "basic_nvme_explicit" {
-  serial                    = 810045
+  serial                    = var.serial_number
   nvm_subsystem_id          = 15
   nvm_subsystem_name        = "APP_SERVER_NVME"
   host_mode                 = "VMWARE_EX"
@@ -115,7 +115,7 @@ output "basic_nvme_expl_out" {
 # Example: NVMe with ports, host, namespace
 ################################################################################
 resource "hitachi_vsp_nvme" "nvme_info" {
-  serial = 810045
+  serial = var.serial_number
 
   ports = ["CL1-A", "CL2-A"]
 
@@ -139,7 +139,7 @@ output "nvme_info_out" {
 # Example: High Availability Subsystem with Multiple Namespaces
 ################################################################################
 resource "hitachi_vsp_nvme" "ha_subsystem" {
-  serial           = 810045
+  serial           = var.serial_number
   nvm_subsystem_id = 15
   host_mode        = "VMWARE_EX"
 
@@ -178,7 +178,7 @@ output "ha_nvme" {
 # Pattern: Uses virtual_nvm_subsystem_id for multi-tenancy.
 ################################################################################
 resource "hitachi_vsp_nvme" "vsm_nvme" {
-  serial                    = 54321
+  serial                    = var.serial_number
   virtual_nvm_subsystem_id  = 100
   nvm_subsystem_name        = "VSM_TENANT_A"
   enable_namespace_security = true
@@ -206,28 +206,28 @@ output "vsm_nvme_out" {
 # Example A: Adding a Port
 # Append the ID to the list. Terraform maps the new port to the subsystem.
 resource "hitachi_vsp_nvme" "add_port" {
-  serial = 810045
+  serial = var.serial_number
   ports  = ["CL1-A", "CL2-A", "CL3-A"] # Existing ports were ["CL1-A", "CL2-A"]
 }
 
 # Example B: Removing a Port
 # Remove the ID from the set. Terraform unmaps only the missing port.
 resource "hitachi_vsp_nvme" "remove_port" {
-  serial = 810045
+  serial = var.serial_number
   ports  = ["CL1-A"]
 }
 
 # Example C: Deleting ALL Ports
 # Set to an empty list. The provider unmaps every port currently assigned.
 resource "hitachi_vsp_nvme" "clear_all_ports" {
-  serial = 810045
+  serial = var.serial_number
   ports  = []
 }
 
 # Example D: Ignoring Port Changes
 # Omitting the attribute entirely prevents Terraform from managing port state.
 resource "hitachi_vsp_nvme" "ignore_ports" {
-  serial = 810045
+  serial = var.serial_number
   # ports attribute is absent; do nothing.
 }
 
@@ -238,7 +238,7 @@ resource "hitachi_vsp_nvme" "ignore_ports" {
 # Example A: Registering a new Host NQN
 # Add a new host_nqns block. Terraform registers the NQN to the subsystem.
 resource "hitachi_vsp_nvme" "add_host" {
-  serial = 810045
+  serial = var.serial_number
 
   host_nqns {
     nqn      = "nqn.2014-08.org.nvmexpress:uuid:550e8400-e29b-41d4-a716-446655440000"
@@ -255,7 +255,7 @@ resource "hitachi_vsp_nvme" "add_host" {
 # Example B: Removing a Host NQN
 # Delete the specific host_nqns block. Terraform deregisters that NQN.
 resource "hitachi_vsp_nvme" "remove_host" {
-  serial = 810045
+  serial = var.serial_number
 
   # PROD_HOST_02 block has been removed; it will be deleted from the array.
   host_nqns {
@@ -267,14 +267,14 @@ resource "hitachi_vsp_nvme" "remove_host" {
 # Example C: Deleting ALL Host NQNs
 # Set to an empty list. The provider will deregister every Host NQN currently in the subsystem.
 resource "hitachi_vsp_nvme" "clear_all_hosts" {
-  serial    = 810045
+  serial    = var.serial_number
   host_nqns = []
 }
 
 # Example D: Ignoring Host NQN Changes
 # Omitting the attribute entirely prevents Terraform from managing Host NQN state.
 resource "hitachi_vsp_nvme" "ignore_hosts" {
-  serial = 810045
+  serial = var.serial_number
   # host_nqns block is absent; do nothing.
 }
 
@@ -285,7 +285,7 @@ resource "hitachi_vsp_nvme" "ignore_hosts" {
 # Example A: Adding a Namespace (Mapping an LDEV)
 # Use 'ldev_id' or 'ldev_id_hex' to map a volume to the subsystem.
 resource "hitachi_vsp_nvme" "add_namespace" {
-  serial = 810045
+  serial = var.serial_number
 
   # Mapping using Decimal ID
   namespaces {
@@ -296,7 +296,7 @@ resource "hitachi_vsp_nvme" "add_namespace" {
 
   # Mapping using Hexadecimal ID
   namespaces {
-    ldev_id_hex = "01:2D" # Decimal 301
+    ldev_id_hex = "0x012D" # Decimal 301
     nickname    = "DB_VOL_02"
     path        = ["nqn.2014-08.org.nvmexpress:uuid:550e8400-e29b-41d4-a716-446655440000"]
   }
@@ -305,7 +305,7 @@ resource "hitachi_vsp_nvme" "add_namespace" {
 # Example B: Updating Namespace Access (Path Management)
 # Adding or removing NQNs from the 'path' set will map/unmap access paths.
 resource "hitachi_vsp_nvme" "update_paths" {
-  serial = 810045
+  serial = var.serial_number
 
   namespaces {
     ldev_id  = 300
@@ -321,7 +321,7 @@ resource "hitachi_vsp_nvme" "update_paths" {
 # Example C: Removing a Namespace
 # Removing the block will unmap the paths first, then delete the namespace mapping.
 resource "hitachi_vsp_nvme" "remove_namespace" {
-  serial = 810045
+  serial = var.serial_number
 
   # DB_VOL_02 block was removed. 
   # Terraform will automatically clear its paths before unmapping the LDEV.
@@ -335,14 +335,14 @@ resource "hitachi_vsp_nvme" "remove_namespace" {
 # Example D: Deleting ALL Namespaces
 # Setting to an empty list removes all LDEV mappings from the subsystem.
 resource "hitachi_vsp_nvme" "clear_all_namespaces" {
-  serial     = 810045
+  serial     = var.serial_number
   namespaces = []
 }
 
 # Example E: Ignoring Namespace Changes
 # Omitting the block prevents Terraform from managing LDEV mappings or paths.
 resource "hitachi_vsp_nvme" "ignore_namespaces" {
-  serial = 810045
+  serial = var.serial_number
   # namespaces attribute is absent; existing array mappings are preserved.
 }
 
@@ -353,7 +353,7 @@ resource "hitachi_vsp_nvme" "ignore_namespaces" {
 # Example A: Mapping to Multiple Hosts
 # Defining multiple NQNs in the path attribute creates a mapping for each host.
 resource "hitachi_vsp_nvme" "multi_path" {
-  serial = 810045
+  serial = var.serial_number
 
   namespaces {
     ldev_id  = 300
@@ -368,7 +368,7 @@ resource "hitachi_vsp_nvme" "multi_path" {
 # Example B: Removing a Single Path
 # Removing one NQN from the list triggers a deregistration of that specific path.
 resource "hitachi_vsp_nvme" "remove_single_path" {
-  serial = 810045
+  serial = var.serial_number
 
   namespaces {
     ldev_id  = 300
@@ -383,7 +383,7 @@ resource "hitachi_vsp_nvme" "remove_single_path" {
 # will cause Terraform to delete all existing mappings for that LDEV.
 # There is no "retain" behavior for paths within a managed namespace.
 resource "hitachi_vsp_nvme" "clear_all_paths" {
-  serial = 810045
+  serial = var.serial_number
 
   namespaces {
     ldev_id  = 300

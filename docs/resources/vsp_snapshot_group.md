@@ -79,7 +79,7 @@ Vsp Snapshot Group Resource: Manages snapshots in units of snapshot groups (Cons
 # Minimal skeleton block required for `terraform import`.
 # Create this block in your .tf before running the import command.
 resource "hitachi_vsp_snapshot_group" "imported" {
-  serial              = 12345
+  serial              = var.serial_number
   snapshot_group_name = "SG_PROD_DATABASE"
 }
 
@@ -94,7 +94,7 @@ output "imported_snapshot_group_id" {
 # Use Case: Taking a point-in-time snapshot of a database for backup.
 ################################################################################
 resource "hitachi_vsp_snapshot_group" "prod_db_group" {
-  serial              = 54321
+  serial              = var.serial_number
   snapshot_group_name = "SG_PROD_DATABASE"
 
   # Set to "split" to suspend the pairs and make S-VOLs accessible
@@ -113,7 +113,7 @@ output "snapshot_group_prod" {
 # Use Case: Automated daily recovery points that cannot be deleted prematurely.
 ################################################################################
 resource "hitachi_vsp_snapshot_group" "tia_retention_mgmt" {
-  serial              = 54321
+  serial              = var.serial_number
   snapshot_group_name = "SG_DAILY_RETENTION"
   state               = "resync"
 
@@ -136,7 +136,7 @@ output "snapshot_group_tia" {
 #           failed software deployment or data corruption.
 ################################################################################
 resource "hitachi_vsp_snapshot_group" "db_rollback" {
-  serial              = 54321
+  serial              = var.serial_number
   snapshot_group_name = "SG_PROD_DATABASE"
   state               = "restore"
 
@@ -156,7 +156,7 @@ output "snapshot_group_db" {
 # Use Case: Creating a full performance-isolated copy for Dev/Test.
 ################################################################################
 resource "hitachi_vsp_snapshot_group" "clone_operation" {
-  serial              = 54321
+  serial              = var.serial_number
   snapshot_group_name = "SG_DEV_RESTORE"
   state               = "clone"
 
@@ -173,7 +173,7 @@ output "snapshot_group_clone" {
 # Logic: Triggers an instantaneous, pointer-based virtual clone.
 ################################################################################
 resource "hitachi_vsp_snapshot_group" "analytics_vclone" {
-  serial              = 54321
+  serial              = var.serial_number
   snapshot_group_name = "SG_PROD_DB_TIA"
 
   # Action: Create a TIA Virtual Clone (TIA only)
@@ -190,7 +190,7 @@ output "snapshot_group_vclone" {
 # Note: User is responsible for pairing back vclones to snapshots before running vrestore
 ################################################################################
 resource "hitachi_vsp_snapshot_group" "tia_recovery" {
-  serial              = 54321
+  serial              = var.serial_number
   snapshot_group_name = "SG_APP_DB"
   state               = "vrestore"
 }
@@ -205,7 +205,7 @@ output "snapshot_group_vrestore" {
 # Note: Updates retention period when snapshots in group are already in split
 ################################################################################
 resource "hitachi_vsp_snapshot_group" "tia_update_with_lock" {
-  serial                 = 54321
+  serial                 = var.serial_number
   snapshot_group_name    = "SG_APP_DB"
   state                  = "update_retention"
   retention_period_hours = 1

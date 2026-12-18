@@ -14,7 +14,7 @@
 #
 
 data "hitachi_vsp_storage_ports" "storageports" {
-  serial  = 12345
+  serial  = var.serial_number
   port_id = "CL4-C"
 }
 
@@ -24,7 +24,7 @@ output "storageports" {
 
 # # Storage ports with additional filters
 # data "hitachi_vsp_storage_ports" "storageports_with_filters" {
-#   serial = 12345
+#   serial = var.serial_number
 
 #   # Include detailed information for ports
 #   # (Optional, default: false)

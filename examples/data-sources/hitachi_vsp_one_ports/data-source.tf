@@ -18,7 +18,7 @@
 ##############
 # Example without protocol filter for all ports
 data "hitachi_vsp_one_ports" "ports" {
-  serial = 12345
+  serial = var.serial_number
 }
 
 output "all_ports_info" {
@@ -34,7 +34,7 @@ output "all_ports_count" {
 ##############
 # Example with protocol filter for FC ports only
 data "hitachi_vsp_one_ports" "fc_ports" {
-  serial   = 12345
+  serial   = var.serial_number
   protocol = "FC"
 }
 
@@ -51,7 +51,7 @@ output "fc_ports_count" {
 ##############
 # Example with protocol filter for iSCSI ports only
 data "hitachi_vsp_one_ports" "iscsi_ports" {
-  serial   = 12345
+  serial   = var.serial_number
   protocol = "iSCSI"
 }
 

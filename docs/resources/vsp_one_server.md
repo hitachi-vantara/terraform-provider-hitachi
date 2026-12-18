@@ -31,7 +31,7 @@ Manage VSP One servers in Hitachi storage system
 # The create operation provisions a new server in the storage system.
 # During create:
 #   - "server_id" must not be specified (it will be auto-assigned).
-#   - "nickname", "os_type", and protocol can be specified.
+#   - "server_nickname", "os_type", and protocol can be specified.
 #   - "host_groups" is optional.
 #   - The created server ID and all attributes are returned.
 #
@@ -39,19 +39,20 @@ Manage VSP One servers in Hitachi storage system
 # About Update Operations
 # ------------------------------
 # The update operation allows modification of server properties:
-#   - "nickname" can be updated.
+#   - "server_nickname" can be updated.
 #   - "os_type" can be changed if supported.
 #   - "host_groups" is optional.
 #
 # ------------------------------
 # About Delete Operations
 # ------------------------------
+# Before deleting a server, ensure it has no volume attachments.
 # The delete operation removes the server from the storage system.
 # All associated configurations will be cleaned up.
 #
 
 resource "hitachi_vsp_one_server" "fc_server" {
-  serial          = "12345"
+  serial          = var.serial_number
   server_nickname = "MyFCServer"
   os_type         = "Linux"
   protocol        = "FC"
@@ -73,7 +74,7 @@ output "server_info" {
 }
 
 resource "hitachi_vsp_one_server" "isci_server" {
-  serial          = "12345"
+  serial          = var.serial_number
   server_nickname = "MyISCSIServer"
   os_type         = "Windows"
   protocol        = "iSCSI"
@@ -106,13 +107,15 @@ output "iscsi_server_info" {
 #
 # terraform import hitachi_vsp_one_server.imported '810045/12'
 
-# Minimal skeleton block required for `terraform import`.
-# Create this block in your .tf before running the import command.
-resource "hitachi_vsp_one_server" "imported" {}
-
-output "imported_server_id" {
-  value = hitachi_vsp_one_server.imported.id
-}
+# In a separate Terraform directory, add this import-only block:
+# resource "hitachi_vsp_one_server" "imported" {}
+#
+# Run terraform init, then terraform import before planning. A plan before
+# import treats this as a new server and fails create validation. The importer
+# obtains the serial from the import ID and stores it in state.
+#
+# After import, replace the skeleton with matching configuration and review
+# the plan. Destroying the resource deletes the managed server.
 ################################################################################
 ```
 

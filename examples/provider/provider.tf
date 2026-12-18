@@ -35,12 +35,13 @@
 #   }
 # }
 #
+# Define the numeric serial_number variable for the following SAN examples.
 # Example configuration for hitachi_vsp_one_provider
 #
 # terraform {
 #   required_providers {
 #  hitachi = {
-#   version = "2.4.0"
+#   version = "2.5.0"
 #   source  = "localhost/hitachi-vantara/hitachi"
 #    }
 #  }
@@ -48,7 +49,7 @@
 #
 # provider "hitachi" {
 #   hitachi_vsp_one_provider {
-#      serial        = 12345
+#      serial        = var.serial_number
 #      management_ip = "10.10.11.12"                    
 #      username      = var.hitachi_storage_user
 #      password      = var.hitachi_storage_password
@@ -61,7 +62,7 @@
 #
 # provider "hitachi" {
 #   san_storage_system {
-#     serial        = 12345
+#     serial        = var.serial_number
 #     management_ip = "10.10.11.12"
 #     username      = var.hitachi_storage_user
 #     password      = var.hitachi_storage_password
@@ -72,7 +73,7 @@
 terraform {
   required_providers {
     hitachi = {
-      version = "2.4.0"
+      version = "2.5.0"
       source  = "localhost/hitachi-vantara/hitachi"
     }
   }

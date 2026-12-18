@@ -29,7 +29,7 @@ Data source to list servers in VSP One Block.
 #
 
 data "hitachi_vsp_one_servers" "all_servers" {
-  serial = 12345
+  serial = var.serial_number
 }
 
 output "servers_list" {

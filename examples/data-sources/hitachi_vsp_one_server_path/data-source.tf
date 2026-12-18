@@ -15,7 +15,7 @@
 
 # Get FC server path information
 data "hitachi_vsp_one_server_path" "fc_path_info" {
-  serial    = 12345
+  serial    = var.serial_number
   server_id = 11
   hba_wwn   = "500104f00081b201"
   port_id   = "CL1-A"
@@ -28,7 +28,7 @@ output "fc_path_details" {
 
 # Get iSCSI server path information
 data "hitachi_vsp_one_server_path" "iscsi_path_info" {
-  serial      = 12345
+  serial      = var.serial_number
   server_id   = 11
   iscsi_name  = "iqn.1993-08.org.debian:01"
   port_id     = "CL2-A"

@@ -10,7 +10,7 @@
 
 #####################
 data "hitachi_vsp_snapshot_group" "snapshotgroup" {
-  serial              = 12345
+  serial              = var.serial_number
   snapshot_group_name = "snapshotgroupname"
 }
 

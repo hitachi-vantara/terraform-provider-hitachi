@@ -5,6 +5,12 @@ type StorageDeviceSettings struct {
 	Username       string `json:"username"`
 	Password       string `json:"password"`
 	ClusterAddress string `json:"clusterAddress"`
+	// SSL certificate options
+	ValidateCert                bool   `json:"validateCert"`
+	CACert                      string `json:"caCert"`
+	ClientCert                  string `json:"clientCert"`
+	ClientKey                   string `json:"clientKey"`
+	SuppressValidateCertWarning bool   `json:"suppressValidateCertWarning"`
 }
 
 type StorageSettingsAndInfo struct {

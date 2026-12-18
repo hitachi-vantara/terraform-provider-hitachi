@@ -5,6 +5,14 @@ import (
 	gwymodel "terraform-provider-hitachi/hitachi/storage/admin/gateway/model"
 )
 
+func (reconcilerManager *adminStorageManager) ReconcileReadAdminServerHBAs(serverID int) (*gwymodel.ServerHBAList, error) {
+	provObj, err := reconcilerManager.getProvisionerManager()
+	if err != nil {
+		return nil, err
+	}
+	return provObj.GetServerHBAs(serverID)
+}
+
 // ReconcileCreateAdminServerHBAs creates server HBAs
 func (reconcilerManager *adminStorageManager) ReconcileCreateAdminServerHBAs(serverID int, params gwymodel.CreateServerHBAParams) (*gwymodel.ServerHBAList, error) {
 	log := commonlog.GetLogger()

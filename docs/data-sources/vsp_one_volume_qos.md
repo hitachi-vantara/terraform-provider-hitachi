@@ -29,7 +29,7 @@ VSP Storage Volume QoS: It returns the QoS settings for a specific storage volum
 #
 
 data "hitachi_vsp_one_volume_qos" "volume_qos" {
-  serial    = 12345
+  serial    = var.serial_number
   volume_id = 678
   # or
   # volume_id_hex = "0X2A6"

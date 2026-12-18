@@ -19,7 +19,7 @@
 #
 
 data "hitachi_vsp_one_port" "port" {
-  serial = 12345
+  serial = var.serial_number
   port_id = "CX-X"  # Port ID to retrieve
 }
 

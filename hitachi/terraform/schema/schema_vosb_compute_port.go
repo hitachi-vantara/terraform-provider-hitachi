@@ -63,8 +63,9 @@ var ResourceComputePortSchema = map[string]*schema.Schema{
 	// output
 	"compute_port": &schema.Schema{
 		Type:        schema.TypeList,
-		Required:    true,
-		Description: "Outputs information about the volume",
+		Optional:    true,
+		Computed:    true,
+		Description: "Outputs information about the compute port",
 		Elem: &schema.Resource{
 			Schema: VssbIscsiPortAuthInfoSchema,
 		},

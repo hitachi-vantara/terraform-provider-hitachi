@@ -20,7 +20,7 @@
 #
 
 data "hitachi_vsp_one_server_hbas" "example" {
-  serial    = 12345
+  serial    = var.serial_number
   server_id = 23
 }
 

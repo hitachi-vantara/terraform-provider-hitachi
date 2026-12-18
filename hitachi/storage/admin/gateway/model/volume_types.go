@@ -88,3 +88,41 @@ type UpdateVolumeReductionParams struct {
 	SavingSetting           *string `json:"savingSetting,omitempty"` // e.g., "DEDUPLICATION_AND_COMPRESSION" or "COMPRESSION"
 	CompressionAcceleration *bool   `json:"compressionAcceleration,omitempty"`
 }
+
+// ---- Bulk volume param types ----
+
+// BulkDeleteVolumesParams — POST /volumes/actions/delete/invoke
+type BulkDeleteVolumesParams struct {
+	VolumeIds []int `json:"volumeIds"`
+}
+
+// BulkEditVolumeNicknameEntry — one entry for edit-nicknames
+type BulkEditVolumeNicknameEntry struct {
+	VolumeId int    `json:"volumeId"`
+	Nickname string `json:"nickname"`
+}
+
+// BulkEditVolumeNicknamesParams — POST /volumes/actions/edit-nicknames/invoke (sync, max 32)
+type BulkEditVolumeNicknamesParams []BulkEditVolumeNicknameEntry
+
+// BulkEditVolumeAluaParams — POST /volumes/actions/edit-alua-settings/invoke (sync, max 64)
+type BulkEditVolumeAluaParams struct {
+	AluaSetting string `json:"aluaSetting"` // ENABLED or DISABLED
+	VolumeIds   []int  `json:"volumeIds"`
+}
+
+// BulkEditVolumeSavingParams — POST /volumes/actions/edit-saving-settings/invoke (async, max 1000)
+type BulkEditVolumeSavingParams struct {
+	VolumeIds               []int   `json:"volumeIds"`
+	SavingSetting           *string `json:"savingSetting,omitempty"`
+	CompressionAcceleration *bool   `json:"compressionAcceleration,omitempty"`
+}
+
+// BulkDisconnectEntry — one pair for disconnect/invoke
+type BulkDisconnectEntry struct {
+	ServerId int `json:"serverId"`
+	VolumeId int `json:"volumeId"`
+}
+
+// BulkDisconnectVolumeServerConnectionsParams — POST /volume-server-connections/actions/disconnect/invoke (async, max 1000)
+type BulkDisconnectVolumeServerConnectionsParams []BulkDisconnectEntry

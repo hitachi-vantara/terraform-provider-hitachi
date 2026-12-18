@@ -13,11 +13,23 @@ type AdminStorageManager interface {
 	ReconcileCreateAdminVolumes(params gwymodel.CreateVolumeParams) ([]int, error)
 	ReconcileUpdateAdminVolume(volumeID int, params gwymodel.CreateVolumeParams) error
 
+	// Bulk volume operations
+	ReconcileBulkDeleteVolumes(params gwymodel.BulkDeleteVolumesParams) (*gwymodel.JobResponse, error)
+	ReconcileBulkEditVolumeNicknames(params gwymodel.BulkEditVolumeNicknamesParams) error
+	ReconcileBulkEditVolumeAluaSettings(params gwymodel.BulkEditVolumeAluaParams) error
+	ReconcileBulkEditVolumeSavingSettings(params gwymodel.BulkEditVolumeSavingParams) (*gwymodel.JobResponse, error)
+	ReconcileBulkDisconnectVolumeServerConnections(params gwymodel.BulkDisconnectVolumeServerConnectionsParams) (*gwymodel.JobResponse, error)
+
 	// Admin Server CRUD operations
 	ReconcileCreateAdminServer(params gwymodel.CreateAdminServerParams, addHgParams gwymodel.AddHostGroupsToServerParam) (int, error)
+	ReconcileCreateAdminServers(params gwymodel.CreateAdminServersParams, addHgParams []gwymodel.AddHostGroupsToServerParam) ([]int, *gwymodel.JobResponse, error)
+	ReconcileAddAdminServerHBAsBulk(params gwymodel.AddServerHbaBulkParams) (*gwymodel.JobResponse, error)
+	ReconcileAddAdminServerPathsBulk(params gwymodel.AddServerPathBulkParams) (*gwymodel.JobResponse, error)
+	ReconcileRemoveAdminServerPathsBulk(params gwymodel.RemoveServerPathBulkParams) (*gwymodel.JobResponse, error)
 	ReconcileReadAdminServer(serverID int) (*gwymodel.AdminServerInfo, error)
 	ReconcileUpdateAdminServer(serverID int, params gwymodel.UpdateAdminServerParams, addHgParams gwymodel.AddHostGroupsToServerParam) (int, error)
 	ReconcileDeleteAdminServer(serverID int, params gwymodel.DeleteAdminServerParams) error
+	ReconcileDeleteAdminServers(serverIDs []int, params gwymodel.DeleteAdminServerParams) []error
 	ReconcileSetAdminServerPath(serverID int, params gwymodel.SetAdminServerPathParams) error
 	ReconcileDeleteAdminServerPath(serverID int, params gwymodel.DeleteAdminServerPathParams) error
 
@@ -33,6 +45,7 @@ type AdminStorageManager interface {
 	ReconcileReadAdminPort(portID string) (*gwymodel.PortInfo, error)
 
 	// Server HBA management operations
+	ReconcileReadAdminServerHBAs(serverID int) (*gwymodel.ServerHBAList, error)
 	ReconcileCreateAdminServerHBAs(serverID int, params gwymodel.CreateServerHBAParams) (*gwymodel.ServerHBAList, error)
 	ReconcileDeleteAdminServerHBA(serverID int, initiatorName string) (*gwymodel.ServerHBAList, error)
 

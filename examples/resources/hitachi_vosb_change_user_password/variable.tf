@@ -9,3 +9,15 @@ variable "hitachi_storage_password" {
   description = "Password of the Hitachi storage system."
   sensitive   = true
 }
+
+variable "current_password" {
+  type        = string
+  description = "Current password of the storage user."
+  sensitive   = true
+}
+
+variable "new_password" {
+  type        = string
+  description = "New password of the storage user."
+  sensitive   = true
+}

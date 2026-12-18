@@ -196,7 +196,7 @@ output "imported_snapshot_id" {
 # Result: Creates a point-in-time image in the HTI pool without a dedicated S-VOL.
 ################################################################################
 resource "hitachi_vsp_snapshot" "ti_standard" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "create"
   pvol_ldev_id        = 281
   snapshot_pool_id    = 103 # HTI Pool ID
@@ -213,7 +213,7 @@ output "snapshot_ti_std" {
 # Result: Creates a pair with svol.
 ################################################################################
 resource "hitachi_vsp_snapshot" "ti_standard_noclone" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "create"
   pvol_ldev_id        = 281
   svol_ldev_id        = 283
@@ -232,7 +232,7 @@ output "snapshot_noclone" {
 # snapshot pair is deleted, leaving an independent physical clone.
 ################################################################################
 resource "hitachi_vsp_snapshot" "ti_standard_clone" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "create"
   pvol_ldev_id        = 281
   svol_ldev_id        = 283
@@ -252,7 +252,7 @@ resource "hitachi_vsp_snapshot" "ti_standard_clone" {
 # Pattern: state="split" or "resync" or "restore" + pvol + mirror id
 ################################################################################
 resource "hitachi_vsp_snapshot" "lifecycle_mgmt" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "split" # or resync, restore
   pvol_ldev_id        = 281
   mirror_unit_id      = 3 # Specifically targets Mirror Unit 3
@@ -271,7 +271,7 @@ output "snapshot_lifecyle" {
 # Result: Once complete, the snapshot pair is deleted, leaving an independent physical clone.
 ################################################################################
 resource "hitachi_vsp_snapshot" "clone" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "clone"
   pvol_ldev_id        = 281
   mirror_unit_id      = 3 # Specifically targets Mirror Unit 3
@@ -291,7 +291,7 @@ resource "hitachi_vsp_snapshot" "clone" {
 # Result: Creates a TIA pair
 ################################################################################
 resource "hitachi_vsp_snapshot" "ti_advanced" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "create"
   pvol_ldev_id        = 281
   svol_ldev_id        = 283
@@ -316,7 +316,7 @@ output "snapshot_tia" {
 #   - can_cascade must be true. Default is true.
 ################################################################################
 resource "hitachi_vsp_snapshot" "tia_vclone" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "vclone"
   pvol_ldev_id        = 281
   svol_ldev_id        = 283
@@ -338,7 +338,7 @@ output "snapshot_vclone_info" {
 # Note: This reverts the P-VOL data to the point-in-time captured by the S-VOL.
 ################################################################################
 resource "hitachi_vsp_snapshot" "tia_vrestore" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "vrestore"
   pvol_ldev_id        = 281
   svol_ldev_id        = 283
@@ -363,7 +363,7 @@ output "snapshot_vrestore_info" {
 #       The snapshot cannot be resync, restored, or deleted until the timer expires.
 ################################################################################
 resource "hitachi_vsp_snapshot" "tia_update_with_lock" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "create"
   pvol_ldev_id        = 281
   svol_ldev_id        = 283
@@ -385,7 +385,7 @@ output "snapshot_retention" {
 # Note: Creates a new snapshot or update existing snapshot originally without svol
 ################################################################################
 resource "hitachi_vsp_snapshot" "assign_svol" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "create"
   pvol_ldev_id        = 281
   svol_ldev_id        = 301 # The LDEV to be assigned as the S-VOL
@@ -406,7 +406,7 @@ output "snapshot_assign_svol" {
 #       deletes the S-VOL LDEV.
 ################################################################################
 resource "hitachi_vsp_snapshot" "unassign_svol" {
-  serial       = 54321
+  serial       = var.serial_number
   state        = "create"
   pvol_ldev_id = 281
   # remove svol_ldev_id
@@ -424,7 +424,7 @@ output "snapshot_unassign_svol" {
 #       fragmented space. Asynchronous operation can be "start" or "stop".
 ################################################################################
 resource "hitachi_vsp_snapshot" "tia_pool_defrag" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "defrag"
   pvol_ldev_id        = 281
   svol_ldev_id        = 283
@@ -445,7 +445,7 @@ output "defrag_info" {
 #       associated with it in the hierarchy.
 ################################################################################
 resource "hitachi_vsp_snapshot" "cleanup_branch" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "deletetree"
   pvol_ldev_id        = 281
   svol_ldev_id        = 283
@@ -472,7 +472,7 @@ output "deletetree_info" {
 ##############################################################
 
 resource "hitachi_vsp_volume" "pvol" {
-  serial          = 54321
+  serial          = var.serial_number
   pool_id         = 17
   size_gb         = 1
   capacity_saving = "disabled"
@@ -484,7 +484,7 @@ resource "hitachi_vsp_volume" "pvol" {
 ##############################################################
 
 resource "hitachi_vsp_volume" "svol" {
-  serial          = 54321
+  serial          = var.serial_number
   pool_id         = 17
   size_gb         = hitachi_vsp_volume.pvol.size_gb # same as pvol
   capacity_saving = "disabled"
@@ -497,7 +497,7 @@ resource "hitachi_vsp_volume" "svol" {
 
 resource "hitachi_vsp_snapshot" "snapshot_ti_std" {
   # --- Identity ---
-  serial              = 54321
+  serial              = var.serial_number
   state               = "create"
   snapshot_group_name = "SG_TI_WORKFLOW"
   snapshot_pool_id    = 103
@@ -575,8 +575,8 @@ variable "tia_hdp_pool_id" {
 # 1. PRIMARY VOLUME (P-VOL)
 ##############################################################
 
-resource "hitachi_vsp_volume" "pvol" {
-  serial  = 54321
+resource "hitachi_vsp_volume" "tia_pvol" {
+  serial  = var.serial_number
   pool_id = var.tia_hdp_pool_id
   size_gb = 1
 
@@ -604,10 +604,10 @@ resource "hitachi_vsp_volume" "pvol" {
 # 2. SECONDARY VOLUME (S-VOL)
 ##############################################################
 
-resource "hitachi_vsp_volume" "svol" {
-  serial  = 54321
+resource "hitachi_vsp_volume" "tia_svol" {
+  serial  = var.serial_number
   pool_id = var.tia_hdp_pool_id
-  size_gb = hitachi_vsp_volume.pvol.size_gb # same as pvol
+  size_gb = hitachi_vsp_volume.tia_pvol.size_gb # same as pvol
 
   capacity_saving                         = "compression_deduplication"
   is_data_reduction_shared_volume_enabled = true
@@ -622,7 +622,7 @@ resource "hitachi_vsp_volume" "svol" {
 
     # TIA Requirement: S-VOL and P-VOL must share the same Pool ID
     postcondition {
-      condition     = self.volume[0].pool_id == hitachi_vsp_volume.pvol.volume[0].pool_id
+      condition     = self.volume[0].pool_id == hitachi_vsp_volume.tia_pvol.volume[0].pool_id
       error_message = "TIA Compliance Error: S-VOL pool ID must match P-VOL pool ID for Redirect-on-Write."
     }
   }
@@ -633,13 +633,13 @@ resource "hitachi_vsp_volume" "svol" {
 ##############################################################
 
 resource "hitachi_vsp_snapshot" "snapshot_tia" {
-  serial              = 54321
+  serial              = var.serial_number
   state               = "create"
   snapshot_group_name = "SG_TIA_WORKFLOW"
   snapshot_pool_id    = var.tia_hdp_pool_id
 
-  pvol_ldev_id = hitachi_vsp_volume.pvol.volume[0].ldev_id
-  svol_ldev_id = hitachi_vsp_volume.svol.volume[0].ldev_id
+  pvol_ldev_id = hitachi_vsp_volume.tia_pvol.volume[0].ldev_id
+  svol_ldev_id = hitachi_vsp_volume.tia_svol.volume[0].ldev_id
 
   is_data_reduction_force_copy = true
   can_cascade                  = true
@@ -667,13 +667,13 @@ resource "hitachi_vsp_snapshot" "snapshot_tia" {
 
 output "tia_resource_summary" {
   value = {
-    pvol_ldev = hitachi_vsp_volume.pvol.volume[0].ldev_id
-    svol_ldev = hitachi_vsp_volume.svol.volume[0].ldev_id
+    pvol_ldev = hitachi_vsp_volume.tia_pvol.volume[0].ldev_id
+    svol_ldev = hitachi_vsp_volume.tia_svol.volume[0].ldev_id
     pool_id   = var.tia_hdp_pool_id
   }
 }
 
-output "snapshot_info" {
+output "tia_snapshot_info" {
   description = "Summary of the created snapshot pair"
   value       = hitachi_vsp_snapshot.snapshot_tia
 }
@@ -689,19 +689,19 @@ output "snapshot_info" {
 ##############################################################
 # VARIABLES
 ##############################################################
-variable "snapshot_group_name" {
+variable "assign_snapshot_group_name" {
   type    = string
   default = "SG_FLOATING_WORKFLOW"
 }
-variable "hdp_pool_id" {
+variable "assign_hdp_pool_id" {
   type    = number
   default = 0
 }
-variable "vol_size" {
+variable "assign_vol_size" {
   type    = number
   default = 1
 }
-variable "is_drs" {
+variable "assign_is_drs" {
   type    = bool
   default = true
 }
@@ -709,13 +709,13 @@ variable "is_drs" {
 ##############################################################
 # 1. PRIMARY VOLUME (P-VOL)
 ##############################################################
-resource "hitachi_vsp_volume" "pvol" {
+resource "hitachi_vsp_volume" "assign_pvol" {
   serial  = var.serial_number
-  pool_id = var.hdp_pool_id
-  size_gb = var.vol_size
+  pool_id = var.assign_hdp_pool_id
+  size_gb = var.assign_vol_size
 
-  capacity_saving                         = var.is_drs ? "compression_deduplication" : null
-  is_data_reduction_shared_volume_enabled = var.is_drs
+  capacity_saving                         = var.assign_is_drs ? "compression_deduplication" : null
+  is_data_reduction_shared_volume_enabled = var.assign_is_drs
 }
 
 ##############################################################
@@ -725,48 +725,48 @@ resource "hitachi_vsp_volume" "pvol" {
 resource "hitachi_vsp_snapshot" "floating_snap" {
   serial              = var.serial_number
   state               = "create"
-  snapshot_group_name = var.snapshot_group_name
-  snapshot_pool_id    = hitachi_vsp_volume.pvol.volume[0].pool_id
+  snapshot_group_name = var.assign_snapshot_group_name
+  snapshot_pool_id    = hitachi_vsp_volume.assign_pvol.volume[0].pool_id
 
-  pvol_ldev_id = hitachi_vsp_volume.pvol.volume[0].ldev_id
+  pvol_ldev_id = hitachi_vsp_volume.assign_pvol.volume[0].ldev_id
 
   # Note: svol_ldev_id is omitted to keep it "floating"
 
-  is_data_reduction_force_copy = var.is_drs
+  is_data_reduction_force_copy = var.assign_is_drs
 }
 
 ##############################################################
 # 3. SECONDARY VOLUME (S-VOL)
 # Created using the pool ID and size of P-VOL.
 ##############################################################
-resource "hitachi_vsp_volume" "svol" {
+resource "hitachi_vsp_volume" "assign_svol" {
   serial  = var.serial_number
-  pool_id = var.hdp_pool_id
-  size_gb = var.vol_size
+  pool_id = var.assign_hdp_pool_id
+  size_gb = var.assign_vol_size
 
-  capacity_saving                         = var.is_drs ? "compression_deduplication" : null
-  is_data_reduction_shared_volume_enabled = var.is_drs
+  capacity_saving                         = var.assign_is_drs ? "compression_deduplication" : null
+  is_data_reduction_shared_volume_enabled = var.assign_is_drs
 }
 
 ##############################################################
 # 4. ASSIGN S-VOL (STATE=CREATE)
 # Links the previously created S-VOL to the floating snapshot.
 ##############################################################
-resource "hitachi_vsp_snapshot" "assign_svol" {
+resource "hitachi_vsp_snapshot" "workflow_assign_svol" {
   serial              = var.serial_number
   state               = "create" # Triggers the assignment logic
   snapshot_group_name = hitachi_vsp_snapshot.floating_snap.snapshot_group_name
-  snapshot_pool_id    = hitachi_vsp_volume.pvol.volume[0].pool_id
+  snapshot_pool_id    = hitachi_vsp_volume.assign_pvol.volume[0].pool_id
   mirror_unit_id      = hitachi_vsp_snapshot.floating_snap.snapshot[0].mirror_unit_id
 
-  pvol_ldev_id = hitachi_vsp_volume.pvol.volume[0].ldev_id
-  svol_ldev_id = hitachi_vsp_volume.svol.volume[0].ldev_id
+  pvol_ldev_id = hitachi_vsp_volume.assign_pvol.volume[0].ldev_id
+  svol_ldev_id = hitachi_vsp_volume.assign_svol.volume[0].ldev_id
 
-  is_data_reduction_force_copy = var.is_drs
+  is_data_reduction_force_copy = var.assign_is_drs
 
   # Ensures the S-VOL and floating snapshot exist before assignment
   depends_on = [
-    hitachi_vsp_volume.svol,
+    hitachi_vsp_volume.assign_svol,
     hitachi_vsp_snapshot.floating_snap
   ]
 }
@@ -776,11 +776,11 @@ resource "hitachi_vsp_snapshot" "assign_svol" {
 ##############################################################
 
 output "pvol_ldev" {
-  value = hitachi_vsp_volume.pvol.volume[0].ldev_id
+  value = hitachi_vsp_volume.assign_pvol.volume[0].ldev_id
 }
 
 output "svol_ldev" {
-  value = hitachi_vsp_volume.svol.volume[0].ldev_id
+  value = hitachi_vsp_volume.assign_svol.volume[0].ldev_id
 }
 
 output "floating_snaphot" {
@@ -788,7 +788,7 @@ output "floating_snaphot" {
 }
 
 output "assigned_snapshot" {
-  value = hitachi_vsp_snapshot.assign_svol.snapshot
+  value = hitachi_vsp_snapshot.workflow_assign_svol.snapshot
 }
 
 
@@ -802,7 +802,7 @@ output "assigned_snapshot" {
 ##############################################################
 # VARIABLES
 ##############################################################
-variable "snapshot_group_name" {
+variable "unassign_snapshot_group_name" {
   type    = string
   default = "SG_FLOATING_WORKFLOW"
 }
@@ -815,7 +815,7 @@ variable "svol_ldev_id" {
   type    = number
   default = 2240
 }
-variable "hdp_pool_id" {
+variable "unassign_hdp_pool_id" {
   type    = number
   default = 0
 }
@@ -824,11 +824,11 @@ variable "hdp_pool_id" {
 # 1. UNASSIGN S-VOL (STATE=create with svol omitted)
 # This breaks the link between the P-VOL and the S-VOL.
 ##############################################################
-resource "hitachi_vsp_snapshot" "unassign_svol" {
+resource "hitachi_vsp_snapshot" "workflow_unassign_svol" {
   serial              = var.serial_number
   state               = "create"
-  snapshot_group_name = var.snapshot_group_name
-  snapshot_pool_id    = var.hdp_pool_id
+  snapshot_group_name = var.unassign_snapshot_group_name
+  snapshot_pool_id    = var.unassign_hdp_pool_id
   pvol_ldev_id        = var.pvol_ldev_id
   mirror_unit_id      = 3
   # Omit svol_ldev_id to trigger the unassign logic
@@ -843,7 +843,7 @@ resource "hitachi_vsp_snapshot" "unassign_svol" {
 
 output "a_unassigned_snapshot" {
   description = "Status of the snapshot after unassignment"
-  value       = hitachi_vsp_snapshot.unassign_svol.snapshot
+  value       = hitachi_vsp_snapshot.workflow_unassign_svol.snapshot
 }
 
 output "b_released_svol_id" {
@@ -862,19 +862,19 @@ output "b_released_svol_id" {
 ##############################################################
 # VARIABLES
 ##############################################################
-variable "snapshot_group_name" {
+variable "no_cascade_snapshot_group_name" {
   type    = string
   default = "SG_TI_WORKFLOW"
 }
-variable "hdp_pool_id" {
+variable "no_cascade_hdp_pool_id" {
   type    = number
   default = 0
 }
-variable "hti_pool_id" {
+variable "no_cascade_hti_pool_id" {
   type    = number
   default = 3
 }
-variable "vol_size" {
+variable "no_cascade_vol_size" {
   type    = number
   default = 1
 }
@@ -883,20 +883,20 @@ variable "vol_size" {
 # 1. PRIMARY VOLUME (P-VOL)
 # Standard HDP volume.
 ##############################################################
-resource "hitachi_vsp_volume" "pvol" {
+resource "hitachi_vsp_volume" "no_cascade_pvol" {
   serial  = var.serial_number
-  pool_id = var.hdp_pool_id
-  size_gb = var.vol_size
+  pool_id = var.no_cascade_hdp_pool_id
+  size_gb = var.no_cascade_vol_size
 }
 
 ##############################################################
 # 2. SECONDARY VOLUME (S-VOL)
 # Created as a Snapshot V-VOL (pool_id = -1).
 ##############################################################
-resource "hitachi_vsp_volume" "svol" {
+resource "hitachi_vsp_volume" "no_cascade_svol" {
   serial  = var.serial_number
   pool_id = -1 # Forces Snapshot V-VOL attribute
-  size_gb = var.vol_size
+  size_gb = var.no_cascade_vol_size
 }
 
 ##############################################################
@@ -910,13 +910,13 @@ resource "hitachi_vsp_hostgroup" "dummy_path" {
 
   # Map P-VOL
   lun {
-    ldev_id = hitachi_vsp_volume.pvol.volume[0].ldev_id
+    ldev_id = hitachi_vsp_volume.no_cascade_pvol.volume[0].ldev_id
     lun     = 11
   }
 
   # Map S-VOL
   lun {
-    ldev_id = hitachi_vsp_volume.svol.volume[0].ldev_id
+    ldev_id = hitachi_vsp_volume.no_cascade_svol.volume[0].ldev_id
     lun     = 12
   }
 
@@ -925,8 +925,8 @@ resource "hitachi_vsp_hostgroup" "dummy_path" {
   }
 
   depends_on = [
-    hitachi_vsp_volume.pvol,
-    hitachi_vsp_volume.svol,
+    hitachi_vsp_volume.no_cascade_pvol,
+    hitachi_vsp_volume.no_cascade_svol,
   ]
 }
 
@@ -936,11 +936,11 @@ resource "hitachi_vsp_hostgroup" "dummy_path" {
 resource "hitachi_vsp_snapshot" "snapshot_no_cascade" {
   serial              = var.serial_number
   state               = "create"
-  snapshot_group_name = var.snapshot_group_name
-  snapshot_pool_id    = var.hti_pool_id
+  snapshot_group_name = var.no_cascade_snapshot_group_name
+  snapshot_pool_id    = var.no_cascade_hti_pool_id
 
-  pvol_ldev_id = hitachi_vsp_volume.pvol.volume[0].ldev_id
-  svol_ldev_id = hitachi_vsp_volume.svol.volume[0].ldev_id
+  pvol_ldev_id = hitachi_vsp_volume.no_cascade_pvol.volume[0].ldev_id
+  svol_ldev_id = hitachi_vsp_volume.no_cascade_svol.volume[0].ldev_id
 
   # Non-Cascade
   can_cascade = false
@@ -955,17 +955,17 @@ resource "hitachi_vsp_snapshot" "snapshot_no_cascade" {
 # These provide immediate visibility into the assigned IDs.
 ##############################################################
 
-output "pvol_id" {
+output "no_cascade_pvol_id" {
   description = "Assigned LDEV ID for the Primary Volume"
-  value       = hitachi_vsp_volume.pvol.volume[0].ldev_id
+  value       = hitachi_vsp_volume.no_cascade_pvol.volume[0].ldev_id
 }
 
-output "svol_id" {
+output "no_cascade_svol_id" {
   description = "Assigned LDEV ID for the Secondary Volume"
-  value       = hitachi_vsp_volume.svol.volume[0].ldev_id
+  value       = hitachi_vsp_volume.no_cascade_svol.volume[0].ldev_id
 }
 
-output "snapshot_info" {
+output "no_cascade_snapshot_info" {
   description = "Summary of the created snapshot pair"
   value       = hitachi_vsp_snapshot.snapshot_no_cascade
 }

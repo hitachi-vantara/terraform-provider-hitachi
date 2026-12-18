@@ -8,7 +8,7 @@ NAME = hitachi
 BINARY = terraform-provider-${NAME}
 
 # Use the TERRAFORM_VERSION and BUILD_NUMBER passed from build.sh, or use default
-VERSION := $(or $(TERRAFORM_VERSION),2.4.0)
+VERSION := $(or $(TERRAFORM_VERSION),2.5.0)
 BUILD_NUMBER := $(or $(BUILD_NUMBER),1)
 
 # Full version string: e.g., 2.0.x
@@ -84,7 +84,7 @@ testacc:
 
 .PHONY: mod
 mod:
-	go mod tidy --compat=${GOVERSION}
+	go mod tidy
 
 .PHONY: clean
 clean:

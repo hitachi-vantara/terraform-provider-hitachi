@@ -2,6 +2,7 @@ package common
 
 import (
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"reflect"
@@ -39,17 +40,22 @@ var logWriterFile *log.Logger
 
 // init initializes the logger with log file and log level from environment.
 func init() {
+	// Default to a no-op logger so logging never panics if the log file
+	// cannot be opened (e.g. when the provider runs outside its expected
+	// environment, such as during schema introspection for docs generation).
+	logWriterFile = log.New(io.Discard, "", 0)
+
 	// Ensure log directory exists
 	if _, err := os.Stat(LOGDIR); os.IsNotExist(err) {
 		if err := os.MkdirAll(LOGDIR, os.ModePerm); err != nil {
-			fmt.Println("Failed to create log directory:", err)
+			fmt.Fprintln(os.Stderr, "Failed to create log directory:", err)
 			return
 		}
 	}
 
 	finalPath := LOGDIR + LOGFILENAME
 	if err := setNewLogFile(finalPath, LOGMAXSIZE, LOGMAXBACKUPS); err != nil {
-		fmt.Println("Log setup failed:", err)
+		fmt.Fprintln(os.Stderr, "Log setup failed:", err)
 	}
 
 	// Set log level from environment variable.
@@ -93,7 +99,7 @@ func shouldLog(level LogLevel) bool {
 func setNewLogFile(fname string, maxSize int, maxBackups int) error {
 	newLogFile, err := os.OpenFile(fname, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
 	if err != nil {
-		fmt.Printf("Unable to open log file: %+v\n", err)
+		fmt.Fprintf(os.Stderr, "Unable to open log file: %+v\n", err)
 		return err
 	}
 
@@ -175,7 +181,7 @@ func (l *DefaultLogger) WriteExit() {
 	}
 }
 
-func (l *DefaultLogger) WriteAndReturnError(message interface{}, a ...interface{}) error{
+func (l *DefaultLogger) WriteAndReturnError(message interface{}, a ...interface{}) error {
 	msg := fmt.Sprintf("%v", message)
 	safe := safeArgs(a)
 	if shouldLog(ERRORT) {

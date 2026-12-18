@@ -29,7 +29,7 @@ VSP Storage System: It returns the storage device related information.
 #
 
 data "hitachi_vsp_storage" "s12345" {
-  serial = 12345
+  serial = var.serial_number
 }
 
 output "s12345" {
@@ -38,7 +38,7 @@ output "s12345" {
 
 # # Additional details for storage system
 # data "hitachi_vsp_storage" "s12345_with_details" {
-#   serial = 12345
+#   serial = var.serial_number
 
 #   # - include_detail_info (Optional, default: false)
 #   #   When true, the provider requests additional “detailInfoType” data for the

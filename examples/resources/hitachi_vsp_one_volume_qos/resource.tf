@@ -9,7 +9,7 @@
 #
 
 resource "hitachi_vsp_one_volume_qos" "example" {
-  serial    = 12345
+  serial    = var.serial_number
   volume_id = 678
   # or
   # volume_id_hex = "0X2A6"

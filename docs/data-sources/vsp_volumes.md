@@ -33,7 +33,7 @@ VSP Storage Volume: It returns all luns information from given storage device.
 #
 
 data "hitachi_vsp_volumes" "volumes1" {
-  serial        = 12345
+  serial        = var.serial_number
   start_ldev_id = 280
   # or
   # start_ldev_id_hex = "0X118"
@@ -50,7 +50,7 @@ output "volumes1" {
 
 # # Test VSP multiple volumes data source (legacy) with all advanced parameters
 # data "hitachi_vsp_volumes" "multiple_volumes_test" {
-#   serial         = 12345
+#   serial         = var.serial_number
   
 #   # LDEV Option: Filters volumes based on specific conditions/types
 #   # Available values:

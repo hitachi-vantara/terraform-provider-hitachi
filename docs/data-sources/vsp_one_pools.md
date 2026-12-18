@@ -35,7 +35,7 @@ Data source to list pools in VSP One Block.
 
 # Get all pools on the storage system
 data "hitachi_vsp_one_pools" "all" {
-  serial = 12345
+  serial = var.serial_number
 }
 
 # Output all pool information
@@ -45,7 +45,7 @@ output "all_pools" {
 
 # Get pools with a specific name pattern
 data "hitachi_vsp_one_pools" "production_pools" {
-  serial      = 12345
+  serial      = var.serial_number
   name_filter = "production"
 }
 
@@ -55,7 +55,7 @@ output "production_pool_info" {
 
 # Get pools with normal status
 data "hitachi_vsp_one_pools" "healthy_pools" {
-  serial        = 12345
+  serial        = var.serial_number
   status_filter = "Normal"
 }
 

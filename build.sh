@@ -6,8 +6,8 @@ display_usage() {
 }
 
 # Build versioning
-DISPLAY_VERSION="2.4.0"         # For plugin and Makefile
-RPM_VERSION="02.4.0"            # For RPM spec & filename
+DISPLAY_VERSION="2.5.0"         # For plugin and Makefile
+RPM_VERSION="02.5.0"            # For RPM spec & filename
 BUILD_NUMBER=$1
 BUILD_MODE="Release"
 
@@ -40,6 +40,13 @@ export BUILD_NUMBER=${BUILD_NUMBER}
 # Build mode: Debug or Release(default)
 echo "Starting terraform provider build..."
 make build
+
+# Verify binary was created
+if [ ! -f "${TERRAFORM_DIR}/terraform-provider-hitachi" ]; then
+    echo "ERROR: Binary not found at ${TERRAFORM_DIR}/terraform-provider-hitachi"
+    exit 1
+fi
+echo "✓ Binary created successfully"
 
 echo; echo "Preparing ${RPMBUILD_DIR}..."
 rm -rf ${RPMBUILD_DIR} || true

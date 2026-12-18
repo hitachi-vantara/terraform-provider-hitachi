@@ -63,6 +63,40 @@ type CreateAdminServerParams struct {
 	IsReserved     bool   `json:"isReserved"`
 }
 
+// CreateAdminServersParams represents parameters for creating multiple servers in bulk
+type CreateAdminServersParams []CreateAdminServerParams
+
+// AddServerHbaBulkEntry represents one bulk add-HBA request entry
+type AddServerHbaBulkEntry struct {
+	ServerID int                `json:"serverId"`
+	HBAs     []ServerHBARequest `json:"hbas"`
+}
+
+// AddServerHbaBulkParams represents bulk add-HBA request payload
+type AddServerHbaBulkParams []AddServerHbaBulkEntry
+
+// AddServerPathBulkEntry represents one bulk add-path request entry
+type AddServerPathBulkEntry struct {
+	ServerID  int      `json:"serverId"`
+	HbaWwn    string   `json:"hbaWwn,omitempty"`
+	IscsiName string   `json:"iscsiName,omitempty"`
+	PortIds   []string `json:"portIds"`
+}
+
+// AddServerPathBulkParams represents bulk add-path request payload
+type AddServerPathBulkParams []AddServerPathBulkEntry
+
+// RemoveServerPathBulkEntry represents one bulk remove-path request entry
+type RemoveServerPathBulkEntry struct {
+	ServerID  int      `json:"serverId"`
+	HbaWwn    string   `json:"hbaWwn,omitempty"`
+	IscsiName string   `json:"iscsiName,omitempty"`
+	PortIds   []string `json:"portIds"`
+}
+
+// RemoveServerPathBulkParams represents bulk remove-path request payload
+type RemoveServerPathBulkParams []RemoveServerPathBulkEntry
+
 // UpdateAdminServerParams represents parameters for updating a server
 type UpdateAdminServerParams struct {
 	Nickname      string `json:"nickname,omitempty"`

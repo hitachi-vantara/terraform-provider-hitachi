@@ -13,7 +13,7 @@
 # according to your environment to fetch the desired hostgroup details.
 #
 data "hitachi_vsp_hostgroup" "hostgroup" {
-  serial           = 12345
+  serial           = var.serial_number
   port_id          = "CL1-A"
   hostgroup_number = 10
 }

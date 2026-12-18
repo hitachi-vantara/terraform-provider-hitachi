@@ -49,12 +49,13 @@ description: |-
 #   }
 # }
 #
+# Define the numeric serial_number variable for the following SAN examples.
 # Example configuration for hitachi_vsp_one_provider
 #
 # terraform {
 #   required_providers {
 #  hitachi = {
-#   version = "2.4.0"
+#   version = "2.5.0"
 #   source  = "localhost/hitachi-vantara/hitachi"
 #    }
 #  }
@@ -62,7 +63,7 @@ description: |-
 #
 # provider "hitachi" {
 #   hitachi_vsp_one_provider {
-#      serial        = 12345
+#      serial        = var.serial_number
 #      management_ip = "10.10.11.12"                    
 #      username      = var.hitachi_storage_user
 #      password      = var.hitachi_storage_password
@@ -75,7 +76,7 @@ description: |-
 #
 # provider "hitachi" {
 #   san_storage_system {
-#     serial        = 12345
+#     serial        = var.serial_number
 #     management_ip = "10.10.11.12"
 #     username      = var.hitachi_storage_user
 #     password      = var.hitachi_storage_password
@@ -86,7 +87,7 @@ description: |-
 terraform {
   required_providers {
     hitachi = {
-      version = "2.4.0"
+      version = "2.5.0"
       source  = "localhost/hitachi-vantara/hitachi"
     }
   }
@@ -119,7 +120,6 @@ Required:
 - `username` (String) Username of the VSP One SDS Block and Cloud system
 - `vosb_address` (String) Host name or the IP address (IPv4) of the VSP One SDS Block and Cloud system.
 
-
 <a id="nestedblock--hitachi_vsp_one_provider"></a>
 ### Nested Schema for `hitachi_vsp_one_provider`
 
@@ -129,7 +129,6 @@ Required:
 - `password` (String) Password for the VSP One Block Administrator
 - `serial` (Number) Serial number of the storage system
 - `username` (String) User name for the VSP One Block Administrator
-
 
 <a id="nestedblock--san_storage_system"></a>
 ### Nested Schema for `san_storage_system`

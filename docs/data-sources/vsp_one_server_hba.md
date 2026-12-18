@@ -35,7 +35,7 @@ Datasource to get a specific server HBA in VSP One storage.
 #
 
 data "hitachi_vsp_one_server_hba" "example" {
-  serial    = 12345
+  serial    = var.serial_number
   server_id = 23
   initiator_name   = "iqn.server107"
 }

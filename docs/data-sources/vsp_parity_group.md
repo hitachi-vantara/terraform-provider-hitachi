@@ -30,7 +30,7 @@ VSP Storage Parity Group: The following request obtains information about a pari
 #
 
 data "hitachi_vsp_parity_group" "myparitygroup" {
-  serial = 12345
+  serial = var.serial_number
   parity_group_id = "1-1"
 }
 

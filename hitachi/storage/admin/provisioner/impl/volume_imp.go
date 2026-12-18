@@ -208,3 +208,45 @@ func (psm *adminStorageManager) getGatewayManager() (gwymanager.AdminStorageMana
 	log.WriteDebug("TFDebug| Storage Serial:%v, ManagementIP:%v\n", psm.storageSetting.Serial, psm.storageSetting.MgmtIP)
 	return gwyObj, nil
 }
+
+// ---- Bulk volume provisioner methods ----
+
+func (psm *adminStorageManager) BulkDeleteVolumes(params gwymodel.BulkDeleteVolumesParams) (*gwymodel.JobResponse, error) {
+	gwy, err := psm.getGatewayManager()
+	if err != nil {
+		return nil, err
+	}
+	return gwy.BulkDeleteVolumes(params)
+}
+
+func (psm *adminStorageManager) BulkEditVolumeNicknames(params gwymodel.BulkEditVolumeNicknamesParams) error {
+	gwy, err := psm.getGatewayManager()
+	if err != nil {
+		return err
+	}
+	return gwy.BulkEditVolumeNicknames(params)
+}
+
+func (psm *adminStorageManager) BulkEditVolumeAluaSettings(params gwymodel.BulkEditVolumeAluaParams) error {
+	gwy, err := psm.getGatewayManager()
+	if err != nil {
+		return err
+	}
+	return gwy.BulkEditVolumeAluaSettings(params)
+}
+
+func (psm *adminStorageManager) BulkEditVolumeSavingSettings(params gwymodel.BulkEditVolumeSavingParams) (*gwymodel.JobResponse, error) {
+	gwy, err := psm.getGatewayManager()
+	if err != nil {
+		return nil, err
+	}
+	return gwy.BulkEditVolumeSavingSettings(params)
+}
+
+func (psm *adminStorageManager) BulkDisconnectVolumeServerConnections(params gwymodel.BulkDisconnectVolumeServerConnectionsParams) (*gwymodel.JobResponse, error) {
+	gwy, err := psm.getGatewayManager()
+	if err != nil {
+		return nil, err
+	}
+	return gwy.BulkDisconnectVolumeServerConnections(params)
+}

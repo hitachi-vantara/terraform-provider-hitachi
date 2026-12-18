@@ -9,13 +9,16 @@
 # one or more volumes to one or more servers, enabling automated configuration
 # and management of volume–server mappings.
 #
-# All input parameters (`serial`, `volume_ids`, and `server_ids`) are required.
-# The `serial` parameter identifies the target storage system, while the
-# `volume_ids` and `server_ids` lists define which volumes should be connected
-# to which servers.
+# `serial` and `server_ids` are required. Specify exactly one of `volume_ids`
+# or `volume_id_hexes`. Every selected volume is connected to every selected
+# server; the example below creates four volume/server pairs.
 #
-# Adjust these parameters to reflect your environment and use Terraform to
-# create, update, or remove the desired volume–server connections.
+# Changes to the lists can add or remove pairs; destroy detaches managed pairs.
+# This resource does not support import. Do not manage the same connection in
+# multiple resources. Replace the placeholder IDs and inspect the plan before
+# applying; the servers and volumes must already exist and be suitable to attach.
+# A failed attach can leave partial connections without Terraform state. Check
+# each volume/server pair on storage before retrying; import is not supported.
 #
 
 resource "hitachi_vsp_one_volume_server_connection" "connections" {
@@ -23,7 +26,7 @@ resource "hitachi_vsp_one_volume_server_connection" "connections" {
   server_ids = [9, 10]
   volume_ids = [6078, 6079]
   # or
-  # volume_id_hexs = ["0X17BE", "0X17BF"]
+  # volume_id_hexes = ["0X17BE", "0X17BF"]
 
 }
 

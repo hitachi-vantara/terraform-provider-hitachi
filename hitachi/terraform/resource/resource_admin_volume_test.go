@@ -213,13 +213,13 @@ func TestValidateDataReductionSettingsValues(t *testing.T) {
 			expectErr: false,
 		},
 		{
-			name: "is_data_reduction_share_enabled true but DISABLE — Error",
+			name: "is_data_reduction_share_enabled true with DISABLE is allowed for DRS",
 			id:   "",
 			values: map[string]interface{}{
 				"capacity_saving":                 "DISABLE",
 				"is_data_reduction_share_enabled": true,
 			},
-			expectErr: true,
+			expectErr: false,
 		},
 	}
 

@@ -15,7 +15,7 @@
 #
 
 data "hitachi_vsp_parity_groups" "myparitygroups" {
-  serial           = 12345
+  serial           = var.serial_number
   parity_group_ids = ["1-2", "1-3"]
 }
 
@@ -26,7 +26,7 @@ output "myparitygroups" {
 
 # Example: Parity groups with optional detail flags
 data "hitachi_vsp_parity_groups" "myparitygroups_with_details" {
-  serial = 12345
+  serial = var.serial_number
 
   # - include_detail_info: (Optional, default: false)
   #   When true, the provider requests additional detailed information (FMC) for
@@ -49,7 +49,7 @@ output "myparitygroups_with_details" {
 
 # Example: Parity groups filtered by drive type + CLPR
 data "hitachi_vsp_parity_groups" "myparitygroups_with_drive_type_and_clpr" {
-  serial = 12345
+  serial = var.serial_number
 
   # Optional filters (server-side):
   # - drive_type_name (string)

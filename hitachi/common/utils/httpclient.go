@@ -3,6 +3,7 @@ package utils
 import (
 	"bytes"
 	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"io"
@@ -87,15 +88,162 @@ func newHTTPClient(timeout time.Duration, skipTLSVerify bool) *http.Client {
 		MaxIdleConns:          200, // Reuses connections across requests
 		MaxIdleConnsPerHost:   200,
 		IdleConnTimeout:       90 * time.Second, // Keeps unused connections alive
-		DisableKeepAlives:     false,             // Enables connection reuse
-		TLSHandshakeTimeout:   10 * time.Second,  // Gives up TLS setup after 10s
-		ExpectContinueTimeout: 1 * time.Second,   // Waits 1s for "100 Continue"
+		DisableKeepAlives:     false,            // Enables connection reuse
+		TLSHandshakeTimeout:   10 * time.Second, // Gives up TLS setup after 10s
+		ExpectContinueTimeout: 1 * time.Second,  // Waits 1s for "100 Continue"
 	}
 
 	return &http.Client{
 		Timeout:   timeout,
 		Transport: tr,
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Per-host TLS client registry (SSL certificate support).
+//
+// By default the provider talks to storage systems with TLS verification
+// disabled (InsecureSkipVerify:true). When a storage system is configured
+// with SSL certificate options (validate_cert / ca_cert / client_cert /
+// client_key), a dedicated HTTP client is built for that host and used for
+// every request to it:
+//   - validate_cert=false -> TLS verification skipped (ca_cert ignored)
+//   - validate_cert=true  -> server certificate verified, using ca_cert as
+//                            the trust anchor when provided
+//   - client_cert/client_key -> presented for mutual TLS when provided
+// ---------------------------------------------------------------------------
+
+// TLSSettings holds the per-storage SSL certificate options.
+type TLSSettings struct {
+	ValidateCert bool
+	CACert       string // path to a CA certificate (PEM) file used as trust anchor
+	ClientCert   string // path to the client certificate (PEM) file for mTLS
+	ClientKey    string // path to the client private key file for mTLS
+}
+
+type hostTLSClients struct {
+	keepAlive   *http.Client
+	noKeepAlive *http.Client
+}
+
+var (
+	hostTLSRegistry = map[string]*hostTLSClients{}
+	hostTLSMu       sync.RWMutex
+)
+
+// buildTLSConfig converts TLSSettings into a *tls.Config that matches the
+// ca_cert only used when validate_cert is true; client
+// certificate always presented when provided.
+func buildTLSConfig(t TLSSettings) (*tls.Config, error) {
+	// #nosec G402 -- InsecureSkipVerify is controlled by the user's validate_cert option.
+	cfg := &tls.Config{InsecureSkipVerify: !t.ValidateCert}
+
+	if t.ValidateCert && t.CACert != "" {
+		caPEM, err := os.ReadFile(t.CACert)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read ca_cert %q: %w", t.CACert, err)
+		}
+		pool := x509.NewCertPool()
+		if !pool.AppendCertsFromPEM(caPEM) {
+			return nil, fmt.Errorf("no valid certificates found in ca_cert %q", t.CACert)
+		}
+		cfg.RootCAs = pool
+	}
+
+	if t.ClientCert != "" && t.ClientKey != "" {
+		cert, err := tls.LoadX509KeyPair(t.ClientCert, t.ClientKey)
+		if err != nil {
+			return nil, fmt.Errorf("failed to load client_cert/client_key: %w", err)
+		}
+		cfg.Certificates = []tls.Certificate{cert}
+	}
+
+	return cfg, nil
+}
+
+// apiTimeoutDuration returns the configured API timeout.
+func apiTimeoutDuration() time.Duration {
+	apiTimeout := config.DEFAULT_API_TIMEOUT
+	if config.ConfigData != nil && config.ConfigData.APITimeout > 0 {
+		apiTimeout = config.ConfigData.APITimeout
+	}
+	return time.Duration(apiTimeout) * time.Second
+}
+
+// RegisterHostTLS builds and caches dedicated HTTP clients for host using the
+// provided TLS settings. It should be called once per storage system during
+// provider configuration, before any request is made to that host. Passing a
+// host with default settings (validate_cert=false, no client cert) is a no-op
+// so that such hosts keep using the shared, connection-pooled client.
+func RegisterHostTLS(host string, t TLSSettings) error {
+	if host == "" {
+		return nil
+	}
+
+	// Nothing custom requested -> fall back to the shared insecure client.
+	if !t.ValidateCert && t.ClientCert == "" && t.ClientKey == "" {
+		return nil
+	}
+
+	tlsCfg, err := buildTLSConfig(t)
+	if err != nil {
+		return err
+	}
+
+	timeout := apiTimeoutDuration()
+
+	keepAliveTr := &http.Transport{
+		TLSClientConfig:       tlsCfg,
+		MaxIdleConns:          200,
+		MaxIdleConnsPerHost:   200,
+		IdleConnTimeout:       90 * time.Second,
+		DisableKeepAlives:     false,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ExpectContinueTimeout: 1 * time.Second,
+	}
+
+	noKeepAliveTr := &http.Transport{
+		TLSClientConfig:       tlsCfg,
+		DisableKeepAlives:     true,
+		MaxIdleConns:          0,
+		MaxIdleConnsPerHost:   0,
+		IdleConnTimeout:       1 * time.Second,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ExpectContinueTimeout: 1 * time.Second,
+	}
+
+	hostTLSMu.Lock()
+	hostTLSRegistry[host] = &hostTLSClients{
+		keepAlive:   &http.Client{Timeout: timeout, Transport: keepAliveTr},
+		noKeepAlive: &http.Client{Timeout: timeout, Transport: noKeepAliveTr},
+	}
+	hostTLSMu.Unlock()
+
+	return nil
+}
+
+// registeredClientForHost returns the registered keep-alive client for host,
+// or the fallback client when the host has no dedicated TLS configuration.
+func registeredClientForHost(host string, fallback *http.Client) *http.Client {
+	hostTLSMu.RLock()
+	e := hostTLSRegistry[host]
+	hostTLSMu.RUnlock()
+	if e != nil && e.keepAlive != nil {
+		return e.keepAlive
+	}
+	return fallback
+}
+
+// registeredNoKeepAliveClientForHost returns the registered no-keep-alive
+// client for host, or the fallback client when none is registered.
+func registeredNoKeepAliveClientForHost(host string, fallback *http.Client) *http.Client {
+	hostTLSMu.RLock()
+	e := hostTLSRegistry[host]
+	hostTLSMu.RUnlock()
+	if e != nil && e.noKeepAlive != nil {
+		return e.noKeepAlive
+	}
+	return fallback
 }
 
 func IsHttpError(statusCode int) bool {
@@ -107,16 +255,19 @@ func IsHttpError(statusCode int) bool {
 
 // executeRequestWithRetry handles the Do() call and retries on EOF
 func executeRequestWithRetry(client *http.Client, req *http.Request) (*http.Response, error) {
-    log := commonlog.GetLogger()
-    resp, err := client.Do(req)
+	log := commonlog.GetLogger()
+	// Use the per-host TLS client when the target storage was configured with
+	// SSL certificate options; otherwise keep using the passed shared client.
+	client = registeredClientForHost(req.URL.Hostname(), client)
+	resp, err := client.Do(req)
 
-    // Retry once if we hit an EOF (common in concurrent Hitachi API calls due to keep-alive races)
-    if err != nil && (errors.Is(err, io.EOF) || strings.Contains(err.Error(), "EOF")) {
-        log.WriteInfo("Transient EOF detected during %s, retrying with fresh connection...", req.Method)
-        req.Close = true // Force fresh connection for the retry
-        return client.Do(req)
-    }
-    return resp, err
+	// Retry once if we hit an EOF (common in concurrent Hitachi API calls due to keep-alive races)
+	if err != nil && (errors.Is(err, io.EOF) || strings.Contains(err.Error(), "EOF")) {
+		log.WriteInfo("Transient EOF detected during %s, retrying with fresh connection...", req.Method)
+		req.Close = true // Force fresh connection for the retry
+		return client.Do(req)
+	}
+	return resp, err
 }
 
 func HTTPGet(url string, headers *map[string]string, basicAuthentication ...*HttpBasicAuthentication) (string, error) {
@@ -278,7 +429,9 @@ func HTTPPostWithCreds(url string, creds *map[string]string, headers *map[string
 
 	logRequest(req, httpBody)
 
-	resp, err := NoKeepAliveClient().Do(req)
+	// Use the per-host TLS client when configured, else the shared no-keep-alive client.
+	client := registeredNoKeepAliveClientForHost(req.URL.Hostname(), NoKeepAliveClient())
+	resp, err := client.Do(req)
 	if err != nil {
 		log.WriteError(err)
 		return "", err
@@ -390,7 +543,7 @@ func HTTPDelete(url string, headers *map[string]string, basicAuthentication ...*
 
 	logRequest(req, nil)
 
-    resp, err := executeRequestWithRetry(SharedClient(), req)
+	resp, err := executeRequestWithRetry(SharedClient(), req)
 	if err != nil {
 		log.WriteError(err)
 		return "", err
