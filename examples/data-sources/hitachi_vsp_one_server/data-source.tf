@@ -14,7 +14,7 @@
 #
 
 data "hitachi_vsp_one_server" "server_info" {
-  serial    = 12345
+  serial    = var.serial_number
   server_id = 11
 }
 
@@ -23,7 +23,7 @@ output "server_details" {
 }
 
 data "hitachi_vsp_one_server" "server_path_info" {
-  serial    = 12345
+  serial    = var.serial_number
   server_id = 11
 }
 

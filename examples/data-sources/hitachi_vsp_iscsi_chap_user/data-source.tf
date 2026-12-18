@@ -15,7 +15,7 @@
 #
 
 data "hitachi_vsp_iscsi_chap_user" "my_iscsi_initiator_chap_user" {
-  serial              = 12345
+  serial              = var.serial_number
   port_id             = "CL4-C"
   iscsi_target_number = 1
   chap_user_type      = "initiator" 

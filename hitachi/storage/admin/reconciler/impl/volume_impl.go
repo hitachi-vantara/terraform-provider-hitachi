@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	commonlog "terraform-provider-hitachi/hitachi/common/log"
 	utils "terraform-provider-hitachi/hitachi/common/utils"
@@ -30,50 +31,100 @@ func (psm *adminStorageManager) ReconcileReadAdminVolumes(volumeIDs []int) ([]gw
 		return nil, nil, err
 	}
 
-	var mu sync.Mutex
-	var volumeInfos []gwymodel.VolumeInfoByID
-	var existingIDs []int
-	var firstErr error
+	// readOnce performs one full pass over all volumeIDs and returns the results.
+	readOnce := func() ([]gwymodel.VolumeInfoByID, []int, error) {
+		var mu sync.Mutex
+		var volumeInfos []gwymodel.VolumeInfoByID
+		var existingIDs []int
+		var firstErr error
 
-	errs := utils.RunConcurrentOperations("Read", volumeIDs,
-		func(volID int, idx int) error {
-			volumeInfo, err := provObj.GetVolumeByID(volID)
-			if err != nil {
-				if IsNotFoundError(err) {
-					log.WriteWarn("[Read #%d] Volume %d not found", idx+1, volID)
-					return nil
+		errs := utils.RunConcurrentOperations("Read", volumeIDs,
+			func(volID int, idx int) error {
+				volumeInfo, err := provObj.GetVolumeByID(volID)
+				if err != nil {
+					if IsNotFoundError(err) {
+						log.WriteWarn("[Read #%d] Volume %d not found", idx+1, volID)
+						return nil
+					}
+					mu.Lock()
+					if firstErr == nil {
+						firstErr = fmt.Errorf("failed to fetch volume %d: %w", volID, err)
+					}
+					mu.Unlock()
+					return err
 				}
-				mu.Lock()
-				if firstErr == nil {
-					firstErr = fmt.Errorf("failed to fetch volume %d: %w", volID, err)
-				}
-				mu.Unlock()
-				return err
-			}
 
-			if volumeInfo != nil {
+				if volumeInfo == nil {
+					err := fmt.Errorf("failed to fetch volume %d: storage returned no response", volID)
+					mu.Lock()
+					if firstErr == nil {
+						firstErr = err
+					}
+					mu.Unlock()
+					return err
+				}
 				mu.Lock()
 				volumeInfos = append(volumeInfos, *volumeInfo)
 				existingIDs = append(existingIDs, volID)
 				mu.Unlock()
-			}
-			return nil
-		})
+				return nil
+			})
 
-	for _, e := range errs {
-		if e != nil && firstErr == nil {
-			firstErr = e
+		for _, e := range errs {
+			if e != nil && firstErr == nil {
+				firstErr = e
+			}
+		}
+		return volumeInfos, existingIDs, firstErr
+	}
+
+	volumeInfos, existingIDs, firstErr := readOnce()
+
+	// If ALL volumes are missing (none found), retry up to 3 times with
+	// increasing backoff (2 s, 4 s, 8 s). This handles the brief window right
+	// after creation where the storage system has not yet committed the volumes
+	// and returns "not found" for them.
+	if len(existingIDs) == 0 && firstErr == nil {
+		backoff := 2
+		for attempt := 1; attempt <= 3; attempt++ {
+			log.WriteInfo("All %d volumes missing — retry %d/3 in %d s (eventual-consistency backoff)",
+				len(volumeIDs), attempt, backoff)
+			time.Sleep(time.Duration(backoff) * time.Second)
+			volumeInfos, existingIDs, firstErr = readOnce()
+			if len(existingIDs) > 0 || firstErr != nil {
+				break
+			}
+			backoff *= 2
 		}
 	}
 
+	if firstErr != nil {
+		return nil, nil, firstErr
+	}
 	if len(existingIDs) == 0 {
-		return nil, nil, fmt.Errorf("no existing volumes found")
+		// All volumes remain absent after retries — treat as externally deleted
+		// so the caller can clear the resource ID.
+		log.WriteWarn("None of the %d requested volumes found after retries; treating as externally deleted", len(volumeIDs))
+		return nil, volumeIDs, nil
 	}
 
 	sort.Slice(volumeInfos, func(i, j int) bool { return volumeInfos[i].ID < volumeInfos[j].ID })
 	sort.Ints(existingIDs)
 
-	return volumeInfos, existingIDs, firstErr
+	// Compute missingIDs = requested IDs that were not found.
+	// The caller uses filterOut(ids, missingIDs) to get activeIDs, so we must
+	// return the IDs that are ABSENT — not the ones that exist.
+	existingSet := make(map[int]bool, len(existingIDs))
+	for _, id := range existingIDs {
+		existingSet[id] = true
+	}
+	var missingIDs []int
+	for _, id := range volumeIDs {
+		if !existingSet[id] {
+			missingIDs = append(missingIDs, id)
+		}
+	}
+	return volumeInfos, missingIDs, firstErr
 }
 
 func (psm *adminStorageManager) ReconcileDeleteAdminVolumes(volumeIDs []int) error {
@@ -514,4 +565,46 @@ func parseVolumeIDs(volumeIDsStr string) ([]int, error) {
 	}
 
 	return ids, nil
+}
+
+// ---- Bulk volume reconciler methods ----
+
+func (psm *adminStorageManager) ReconcileBulkDeleteVolumes(params gwymodel.BulkDeleteVolumesParams) (*gwymodel.JobResponse, error) {
+	provObj, err := psm.getProvisionerManager()
+	if err != nil {
+		return nil, err
+	}
+	return provObj.BulkDeleteVolumes(params)
+}
+
+func (psm *adminStorageManager) ReconcileBulkEditVolumeNicknames(params gwymodel.BulkEditVolumeNicknamesParams) error {
+	provObj, err := psm.getProvisionerManager()
+	if err != nil {
+		return err
+	}
+	return provObj.BulkEditVolumeNicknames(params)
+}
+
+func (psm *adminStorageManager) ReconcileBulkEditVolumeAluaSettings(params gwymodel.BulkEditVolumeAluaParams) error {
+	provObj, err := psm.getProvisionerManager()
+	if err != nil {
+		return err
+	}
+	return provObj.BulkEditVolumeAluaSettings(params)
+}
+
+func (psm *adminStorageManager) ReconcileBulkEditVolumeSavingSettings(params gwymodel.BulkEditVolumeSavingParams) (*gwymodel.JobResponse, error) {
+	provObj, err := psm.getProvisionerManager()
+	if err != nil {
+		return nil, err
+	}
+	return provObj.BulkEditVolumeSavingSettings(params)
+}
+
+func (psm *adminStorageManager) ReconcileBulkDisconnectVolumeServerConnections(params gwymodel.BulkDisconnectVolumeServerConnectionsParams) (*gwymodel.JobResponse, error) {
+	provObj, err := psm.getProvisionerManager()
+	if err != nil {
+		return nil, err
+	}
+	return provObj.BulkDisconnectVolumeServerConnections(params)
 }

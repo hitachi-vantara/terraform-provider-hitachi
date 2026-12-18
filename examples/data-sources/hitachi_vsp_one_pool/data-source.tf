@@ -17,7 +17,7 @@
 
 # Get information about a specific pool
 data "hitachi_vsp_one_pool" "target_pool" {
-  serial  = 12345
+  serial  = var.serial_number
   pool_id = 0
 }
 

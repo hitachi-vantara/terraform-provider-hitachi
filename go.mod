@@ -2,8 +2,6 @@ module terraform-provider-hitachi
 
 go 1.24.0
 
-toolchain go1.24.6
-
 require (
 	github.com/google/uuid v1.6.0
 	github.com/hashicorp/go-cty v1.5.0

@@ -6,9 +6,13 @@ type StorageDeviceSettings struct {
 	Password                string `json:"password"`
 	MgmtIP                  string `json:"mgmtIP"`
 	TerraformResourceMethod string `json:"terraformResourceMethod"`
+	// SSL certificate options
+	ValidateCert                bool   `json:"validateCert"`
+	CACert                      string `json:"caCert"`
+	ClientCert                  string `json:"clientCert"`
+	ClientKey                   string `json:"clientKey"`
+	SuppressValidateCertWarning bool   `json:"suppressValidateCertWarning"`
 }
-
-// SavingEffectsAdmin
 type SavingEffects struct {
 	EfficiencyDataReduction                    int    `json:"efficiencyDataReduction,omitempty"`
 	PreCapacityDataReduction                   int    `json:"preCapacityDataReduction,omitempty"`

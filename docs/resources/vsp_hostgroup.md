@@ -54,7 +54,7 @@ output "imported_hostgroup_id" {
 
 
 resource "hitachi_vsp_hostgroup" "myhg" {
-  serial           = 12345
+  serial           = var.serial_number
   hostgroup_number = 23 # optional
   hostgroup_name   = "TESTING-HOSTGROUP"
   port_id          = "CL1-A"

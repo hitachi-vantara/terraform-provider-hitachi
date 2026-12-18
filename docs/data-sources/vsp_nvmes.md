@@ -46,7 +46,7 @@ Datasource to show multiple NVM subsystems info in Hitachi VSP storage.
 # Example: Fetch All Subsystems (Basic)
 # Retrieves basic information for every NVM subsystem on the storage system.
 data "hitachi_vsp_nvmes" "all" {
-  serial = 12345
+  serial = var.serial_number
 }
 
 output "all_subsystems" {
@@ -61,7 +61,7 @@ output "total_count" {
 # Example: Full Enrichment by Name
 # Finds a specific subsystem and includes namespaces, ports, and host NQNs.
 data "hitachi_vsp_nvmes" "enriched" {
-  serial             = 12345
+  serial             = var.serial_number
   nvm_subsystem_name = "PROD_ESXI_CLUSTER"
   include_namespaces = true
   include_ports      = true
@@ -76,7 +76,7 @@ output "enriched_subsystems" {
 # Example: Filter by ID with Path Enrichment
 # Retrieves a subsystem by ID and includes host NQN path mappings.
 data "hitachi_vsp_nvmes" "filtered_id" {
-  serial            = 12345
+  serial            = var.serial_number
   nvm_subsystem_id  = 10
   include_host_nqns = true
 }

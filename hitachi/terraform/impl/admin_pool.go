@@ -80,6 +80,11 @@ func ResourceAdminPoolRead(d *schema.ResourceData) diag.Diagnostics {
 		return diag.FromErr(err)
 	}
 
+	// Populate computed top-level fields to make imports/minimal configs stable.
+	if err := d.Set("name", pool.Name); err != nil {
+		return diag.FromErr(err)
+	}
+
 	// Set attributes from the retrieved pool
 	if err := setAdminPoolResourceData(d, pool); err != nil {
 		return diag.FromErr(err)
@@ -361,11 +366,6 @@ func setAdminPoolResourceData(d *schema.ResourceData, pool *gwymodel.AdminPool) 
 	log := commonlog.GetLogger()
 	log.WriteEnter()
 	defer log.WriteExit()
-
-	// Populate computed top-level fields to make imports/minimal configs stable.
-	if err := d.Set("name", pool.Name); err != nil {
-		return err
-	}
 
 	// Convert the pool data to the format expected by AdminPoolInfoSchema
 	poolData := map[string]interface{}{

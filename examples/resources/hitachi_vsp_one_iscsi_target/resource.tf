@@ -18,7 +18,7 @@
 # Example:
 
 resource "hitachi_vsp_one_iscsi_target" "target_example" {
-  serial            = 12345
+  serial            = var.serial_number
   server_id         = 10
   port_id           = "CL1-A"
   target_iscsi_name = "iqn.sample" # Optional: specify only to rename the iSCSI target

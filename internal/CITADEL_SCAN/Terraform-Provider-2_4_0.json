@@ -8,11 +8,11 @@
                 {
                         "name": "Terraform-Storage",
                         "project-id": "178",
-                        "branch": "2.4.0",
+                        "branch": "2.5.0",
                         "email": "prasad.valavala@hitachivantara.com,hui.wang@hitachivantara.com,rahul.dey@hitachivantara.com,sandeep.varma@hitachivantara.com,sradhanand.pati@hitachivantara.com,humphrey.alba@hitachivantara.com,terrance.ng@hitachivantara.com",
                         "repotype": "gitlab",
                         "org": "Converged",
-                        "repoPathsandBranch": "terraform-provider-hitachi,terraform-provider-hitachi-2.4",
+                        "repoPathsandBranch": "terraform-provider-hitachi,terraform-provider-hitachi-2.5",
                         "artifactURL": ""
                 }
         ],
@@ -28,7 +28,7 @@
                         "docker_registry": "n-a",
                         "OSS_serverURL": "https://blackduck.sc.eng.hitachivantara.com/",
                         "project": "Terraform-Storage",
-                        "version": "2.4.0",
+                        "version": "2.5.0",
                         "imagespec": ""
                 }
         ],

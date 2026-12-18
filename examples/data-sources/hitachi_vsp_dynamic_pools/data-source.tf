@@ -13,7 +13,7 @@
 #
 
 data "hitachi_vsp_dynamic_pools" "dynamicpools" {
-  serial = 12345
+  serial = var.serial_number
 }
 
 output "dynamicpools" {
@@ -22,7 +22,7 @@ output "dynamicpools" {
 
 
 # data "hitachi_vsp_dynamic_pools" "dynamicpools_with_filters" {
-#   serial = 12345
+#   serial = var.serial_number
 
 #   # - pool_type: (Optional) Filters returned pools by type.
 #   #   Supported values:
@@ -65,7 +65,7 @@ output "dynamicpools" {
 
 # For retrieving mainframe-specific dynamic pools, uncomment the following block:
 # data "hitachi_vsp_dynamic_pools" "mainframe_pools" {
-#   serial      = 12345
+#   serial      = var.serial_number
 #   is_mainframe = true
 # }
 

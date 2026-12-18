@@ -69,13 +69,107 @@ func (psm *adminStorageManager) CreateAdminServer(params gwymodel.CreateAdminSer
 	log.WriteInfo("Creating admin server '%s' on %s", params.ServerNickname, psm.storageSetting.MgmtIP)
 
 	apiSuf := "objects/servers"
-	_, err := httpmethod.PostCall(psm.storageSetting, apiSuf, params)
+	_, err := httpmethod.PostCallAsync(psm.storageSetting, apiSuf, params)
 	if err != nil {
 		log.WriteError("Failed to create admin server '%s' on %s: %v", params.ServerNickname, psm.storageSetting.MgmtIP, err)
 		return err
 	}
 	log.WriteInfo("Successfully created admin server '%s' on %s", params.ServerNickname, psm.storageSetting.MgmtIP)
 	return nil
+}
+
+func (psm *adminStorageManager) CreateAdminServers(params gwymodel.CreateAdminServersParams) (*gwymodel.JobResponse, error) {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	log.WriteInfo("Creating %d admin servers in bulk on %s", len(params), psm.storageSetting.MgmtIP)
+
+	apiSuf := "objects/servers/actions/create/invoke"
+	resJSON, err := httpmethod.PostCallAsync(psm.storageSetting, apiSuf, params)
+	if err != nil {
+		log.WriteError("Failed to create %d admin servers in bulk on %s: %v", len(params), psm.storageSetting.MgmtIP, err)
+		return nil, err
+	}
+
+	// Parse async response and wait for all jobs to complete
+	jobResponse, err := httpmethod.CheckResponseAndWaitForJob(psm.storageSetting, resJSON)
+	if err != nil {
+		log.WriteError("Bulk server creation jobs failed on %s: %v", psm.storageSetting.MgmtIP, err)
+		return jobResponse, err
+	}
+
+	log.WriteInfo("Successfully created %d admin servers in bulk on %s", len(params), psm.storageSetting.MgmtIP)
+	return jobResponse, nil
+}
+
+func (psm *adminStorageManager) AddAdminServerHBAsBulk(params gwymodel.AddServerHbaBulkParams) (*gwymodel.JobResponse, error) {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	log.WriteInfo("Adding HBAs in bulk for %d server entries on %s", len(params), psm.storageSetting.MgmtIP)
+
+	apiSuf := "objects/servers/actions/add-hbas/invoke"
+	resJSON, err := httpmethod.PostCallAsync(psm.storageSetting, apiSuf, params)
+	if err != nil {
+		log.WriteError("Failed bulk add-HBA on %s: %v", psm.storageSetting.MgmtIP, err)
+		return nil, err
+	}
+
+	jobResponse, err := httpmethod.CheckResponseAndWaitForJob(psm.storageSetting, resJSON)
+	if err != nil {
+		log.WriteError("Bulk add-HBA jobs failed on %s: %v", psm.storageSetting.MgmtIP, err)
+		return jobResponse, err
+	}
+
+	return jobResponse, nil
+}
+
+func (psm *adminStorageManager) AddAdminServerPathsBulk(params gwymodel.AddServerPathBulkParams) (*gwymodel.JobResponse, error) {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	log.WriteInfo("Adding paths in bulk for %d server entries on %s", len(params), psm.storageSetting.MgmtIP)
+
+	apiSuf := "objects/servers/actions/add-paths/invoke"
+	resJSON, err := httpmethod.PostCallAsync(psm.storageSetting, apiSuf, params)
+	if err != nil {
+		log.WriteError("Failed bulk add-path on %s: %v", psm.storageSetting.MgmtIP, err)
+		return nil, err
+	}
+
+	jobResponse, err := httpmethod.CheckResponseAndWaitForJob(psm.storageSetting, resJSON)
+	if err != nil {
+		log.WriteError("Bulk add-path jobs failed on %s: %v", psm.storageSetting.MgmtIP, err)
+		return jobResponse, err
+	}
+
+	return jobResponse, nil
+}
+
+func (psm *adminStorageManager) RemoveAdminServerPathsBulk(params gwymodel.RemoveServerPathBulkParams) (*gwymodel.JobResponse, error) {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	log.WriteInfo("Removing paths in bulk for %d server entries on %s", len(params), psm.storageSetting.MgmtIP)
+
+	apiSuf := "objects/servers/actions/remove-paths/invoke"
+	resJSON, err := httpmethod.PostCallAsync(psm.storageSetting, apiSuf, params)
+	if err != nil {
+		log.WriteError("Failed bulk remove-path on %s: %v", psm.storageSetting.MgmtIP, err)
+		return nil, err
+	}
+
+	jobResponse, err := httpmethod.CheckResponseAndWaitForJob(psm.storageSetting, resJSON)
+	if err != nil {
+		log.WriteError("Bulk remove-path jobs failed on %s: %v", psm.storageSetting.MgmtIP, err)
+		return jobResponse, err
+	}
+
+	return jobResponse, nil
 }
 
 func (psm *adminStorageManager) UpdateAdminServer(serverID int, params gwymodel.UpdateAdminServerParams) error {
@@ -129,7 +223,7 @@ func (psm *adminStorageManager) SetAdminServerPath(serverID int, params gwymodel
 	log.WriteInfo("Setting admin server path for ID %d on %s", serverID, psm.storageSetting.MgmtIP)
 
 	apiSuf := fmt.Sprintf("objects/servers/%d/paths", serverID)
-	_, err := httpmethod.PostCall(psm.storageSetting, apiSuf, params)
+	_, err := httpmethod.PostCallAsync(psm.storageSetting, apiSuf, params)
 	if err != nil {
 		log.WriteError("Failed to set admin server path for ID %d on %s: %v", serverID, psm.storageSetting.MgmtIP, err)
 		return err

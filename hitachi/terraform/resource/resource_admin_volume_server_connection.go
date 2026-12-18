@@ -100,9 +100,5 @@ func resourceAdminVolumeServerConnectionCustomizeDiff(ctx context.Context, d *sc
 	if err := d.SetNewComputed("connections_info"); err != nil {
 		return err
 	}
-	if err := d.SetNewComputed("connections_count"); err != nil {
-		return err
-	}
-
 	return nil
 }

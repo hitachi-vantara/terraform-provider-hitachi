@@ -88,7 +88,7 @@ output "imported_vsp_volume_id" {
 
 // Example Snapshot Vvol
 resource "hitachi_vsp_volume" "myVvol" {
-  serial  = 12345
+  serial  = var.serial_number
   size_gb = 1
   pool_id = -1
 
@@ -108,7 +108,7 @@ output "vvol" {
 
 // Example DP Volume
 resource "hitachi_vsp_volume" "myDpVol" {
-  serial  = 12345
+  serial  = var.serial_number
   size_gb = 1
   pool_id = 1 # or 
   # pool_name = "poolName"
@@ -137,7 +137,7 @@ output "dpvol" {
 
 // Example PG Volume
 resource "hitachi_vsp_volume" "myPgVol" {
-  serial         = 12345
+  serial         = var.serial_number
   size_gb        = 2.5
   paritygroup_id = "1-2" # or 
   # external_paritygroup_id = "E1-1" 
@@ -156,7 +156,7 @@ output "pgvol" {
 
 // Example Mainframe DP Volume (3390-A / pool)
 resource "hitachi_vsp_volume" "myMainframePoolVol" {
-  serial         = 12345
+  serial         = var.serial_number
   cylinder       = 65525
   emulation_type = "3390-A"
   pool_id        = 0 # or
@@ -180,7 +180,7 @@ output "mainframe_pool_vol" {
 
 // Example Mainframe PG Volume (3390-V / parity group)
 resource "hitachi_vsp_volume" "myMainframePgVol" {
-  serial         = 12345
+  serial         = var.serial_number
   cylinder       = 65525
   emulation_type = "3390-V"
   paritygroup_id = "1-2"

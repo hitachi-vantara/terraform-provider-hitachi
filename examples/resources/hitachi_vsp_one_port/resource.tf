@@ -102,11 +102,11 @@ output "port_output" {
 #
 # terraform import hitachi_vsp_one_port.imported '810045/CL1-A'
 
-# Minimal skeleton block required for `terraform import`.
-# Create this block in your .tf before running the import command.
-resource "hitachi_vsp_one_port" "imported" {}
-
-output "imported_port_id" {
-  value = hitachi_vsp_one_port.imported.id
-}
+# In a separate Terraform directory, add this import-only block:
+# resource "hitachi_vsp_one_port" "imported" {}
+#
+# Run terraform init, then terraform import before planning. A plan before
+# import treats this as a new resource and fails create validation. The importer
+# obtains serial and port_id from the import ID and stores them in state.
+# After import, inspect state and the plan before configuring port settings.
 ################################################################################

@@ -15,3 +15,8 @@ variable "chap_user_password" {
   type        = string
   sensitive   = true
 }
+
+variable "serial_number" {
+  type        = number
+  description = "Serial number of the storage system."
+}

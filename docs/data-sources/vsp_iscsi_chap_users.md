@@ -29,7 +29,7 @@ VSP Storage ISCSI Targets: Using the specified port and iSCSI target, the follow
 # the desired iSCSI CHAP users.
 #
 data "hitachi_vsp_iscsi_chap_users" "my_iscsi_chap_users" {
-  serial              = 12345
+  serial              = var.serial_number
   port_id             = "CL4-C"
   iscsi_target_number = 1
 

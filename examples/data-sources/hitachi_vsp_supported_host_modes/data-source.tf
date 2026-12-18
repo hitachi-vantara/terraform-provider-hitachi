@@ -6,7 +6,7 @@
 #
 
 data "hitachi_vsp_supported_host_modes" "vsp_supported_host_modes" {
-  serial = 12345
+  serial = var.serial_number
 }
 
 output "vsp_supported_host_modes" {

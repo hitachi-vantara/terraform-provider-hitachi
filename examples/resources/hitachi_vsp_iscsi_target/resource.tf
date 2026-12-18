@@ -14,7 +14,7 @@
 #
 
 resource "hitachi_vsp_iscsi_target" "myiscsi" {
-  serial              = 12345
+  serial              = var.serial_number
   iscsi_target_number = 10                         # Optional: Specific target ID
   iscsi_target_alias  = "SV-TEST-alias-10-tgt10"   # The iSCSI target name/alias
   port_id             = "CL4-E"                    # The physical port ID on the VSP

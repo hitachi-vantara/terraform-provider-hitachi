@@ -56,7 +56,7 @@ Manage VSP One pools in Hitachi storage system
 
 # Create a pool
 resource "hitachi_vsp_one_pool" "backup_pool" {
-  serial     = 12345
+  serial     = var.serial_number
   name       = "new-pool-1"
   encryption = false
 
@@ -74,7 +74,7 @@ resource "hitachi_vsp_one_pool" "backup_pool" {
 
 output "backup_pool_info" {
   description = "Backup pool details including ID and configuration"
-  value = hitachi_vsp_one_pool.backup_pool.data
+  value       = hitachi_vsp_one_pool.backup_pool.data
 }
 
 
@@ -89,13 +89,15 @@ output "backup_pool_info" {
 #
 # terraform import hitachi_vsp_one_pool.imported '810045/0'
 
-# Minimal skeleton block required for `terraform import`.
-# Create this block in your .tf before running the import command.
-resource "hitachi_vsp_one_pool" "imported" {}
-
-output "imported_pool_id" {
-  value = hitachi_vsp_one_pool.imported.id
-}
+# In a separate Terraform directory, add this import-only block:
+# resource "hitachi_vsp_one_pool" "imported" {}
+#
+# Run terraform init, then terraform import before planning. A plan before
+# import treats this as a new pool and fails create validation. The importer
+# obtains the serial from the import ID and stores it in state.
+# After import, inspect state and the plan before applying. Do not add existing
+# drives to drive_configuration: new blocks request pool expansion.
+# Destroying this resource deletes the managed pool.
 ################################################################################
 ```
 

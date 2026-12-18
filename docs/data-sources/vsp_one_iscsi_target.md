@@ -30,7 +30,7 @@ Datasource to show iscsi target info in VSP One storage.
 # Example:
 
 data "hitachi_vsp_one_iscsi_target" "target_example" {
-  serial    = 12345
+  serial    = var.serial_number
   server_id = 10
   port_id   = "CL1-A"
 }

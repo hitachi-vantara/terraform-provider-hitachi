@@ -16,6 +16,8 @@ import (
 	cache "terraform-provider-hitachi/hitachi/common/cache"
 	mc "terraform-provider-hitachi/hitachi/terraform/message-catalog"
 
+	commonutils "terraform-provider-hitachi/hitachi/common/utils"
+
 	reconimpladmin "terraform-provider-hitachi/hitachi/storage/admin/reconciler/impl"
 	reconcilermodeladmin "terraform-provider-hitachi/hitachi/storage/admin/reconciler/model"
 	reconimpl "terraform-provider-hitachi/hitachi/storage/san/reconciler/impl"
@@ -78,6 +80,48 @@ func RegisterStorageSystem(d *schema.ResourceData) (*terraformmodel.AllStorageTy
 	return &allStorageTypes, nil
 }
 
+// getStringField safely reads an optional string field from a schema map.
+func getStringField(i map[string]interface{}, key string) string {
+	if v, ok := i[key]; ok && v != nil {
+		if s, ok := v.(string); ok {
+			return s
+		}
+	}
+	return ""
+}
+
+// getBoolField safely reads an optional bool field from a schema map.
+func getBoolField(i map[string]interface{}, key string) bool {
+	if v, ok := i[key]; ok && v != nil {
+		if b, ok := v.(bool); ok {
+			return b
+		}
+	}
+	return false
+}
+
+// configureHostTLS builds the per-host TLS settings from the schema map,
+// emits a security warning when certificate validation is disabled (unless
+// suppressed), and registers the dedicated HTTP client for the host. It must
+// be called before the first API call is made to the host.
+func configureHostTLS(host string, i map[string]interface{}) error {
+	log := commonlog.GetLogger()
+
+	tls := commonutils.TLSSettings{
+		ValidateCert: getBoolField(i, "validate_cert"),
+		CACert:       getStringField(i, "ca_cert"),
+		ClientCert:   getStringField(i, "client_cert"),
+		ClientKey:    getStringField(i, "client_key"),
+	}
+	suppress := getBoolField(i, "suppress_validate_cert_warning")
+
+	if !tls.ValidateCert && !suppress {
+		log.WriteInfo("WARNING: validate_cert is set to false for storage %s. Disabling SSL certificate validation is insecure and may expose the connection to man-in-the-middle attacks. It is strongly recommended to set validate_cert = true. Starting with the next major release, the default value of validate_cert will change to true.", host)
+	}
+
+	return commonutils.RegisterHostTLS(host, tls)
+}
+
 func GetSanStorageSystem(ssItems []interface{}) (ssList []*terraformmodel.StorageSystem, err error) {
 	log := commonlog.GetLogger()
 	log.WriteEnter()
@@ -92,10 +136,21 @@ func GetSanStorageSystem(ssItems []interface{}) (ssList []*terraformmodel.Storag
 		passwordEncoded := i["password"].(string)
 
 		storageSetting := reconcilermodel.StorageDeviceSettings{
-			Serial:   serial,
-			Username: usernameEncoded,
-			Password: passwordEncoded,
-			MgmtIP:   mgmtIP,
+			Serial:                      serial,
+			Username:                    usernameEncoded,
+			Password:                    passwordEncoded,
+			MgmtIP:                      mgmtIP,
+			ValidateCert:                getBoolField(i, "validate_cert"),
+			CACert:                      getStringField(i, "ca_cert"),
+			ClientCert:                  getStringField(i, "client_cert"),
+			ClientKey:                   getStringField(i, "client_key"),
+			SuppressValidateCertWarning: getBoolField(i, "suppress_validate_cert_warning"),
+		}
+
+		// Configure per-host TLS (SSL certificate) options before the first API call.
+		if err := configureHostTLS(mgmtIP, i); err != nil {
+			log.WriteDebug("TFError| error configuring host TLS, err: %v", err)
+			return nil, err
 		}
 
 		reconObj, err := reconimpl.NewEx(storageSetting)
@@ -142,9 +197,20 @@ func GetVssbStorageSystem(ssVssbItems []interface{}) (ssList []*terraformmodel.S
 		passwordEncoded := i["password"].(string)
 
 		storageSetting := reconcilermodelvssb.StorageDeviceSettings{
-			Username:       usernameEncoded,
-			Password:       passwordEncoded,
-			ClusterAddress: mgmtIP,
+			Username:                    usernameEncoded,
+			Password:                    passwordEncoded,
+			ClusterAddress:              mgmtIP,
+			ValidateCert:                getBoolField(i, "validate_cert"),
+			CACert:                      getStringField(i, "ca_cert"),
+			ClientCert:                  getStringField(i, "client_cert"),
+			ClientKey:                   getStringField(i, "client_key"),
+			SuppressValidateCertWarning: getBoolField(i, "suppress_validate_cert_warning"),
+		}
+
+		// Configure per-host TLS (SSL certificate) options before the first API call.
+		if err := configureHostTLS(mgmtIP, i); err != nil {
+			log.WriteDebug("TFError| error configuring host TLS, err: %v", err)
+			return nil, err
 		}
 
 		reconObj, err := reconimplvssb.NewEx(storageSetting)
@@ -193,10 +259,21 @@ func GetAdminStorageSystem(ssItems []interface{}) (ssList []*terraformmodel.Stor
 		passwordEncoded := i["password"].(string)
 
 		storageSetting := reconcilermodeladmin.StorageDeviceSettings{
-			Serial:   serial,
-			Username: usernameEncoded,
-			Password: passwordEncoded,
-			MgmtIP:   mgmtIP,
+			Serial:                      serial,
+			Username:                    usernameEncoded,
+			Password:                    passwordEncoded,
+			MgmtIP:                      mgmtIP,
+			ValidateCert:                getBoolField(i, "validate_cert"),
+			CACert:                      getStringField(i, "ca_cert"),
+			ClientCert:                  getStringField(i, "client_cert"),
+			ClientKey:                   getStringField(i, "client_key"),
+			SuppressValidateCertWarning: getBoolField(i, "suppress_validate_cert_warning"),
+		}
+
+		// Configure per-host TLS (SSL certificate) options before the first API call.
+		if err := configureHostTLS(mgmtIP, i); err != nil {
+			log.WriteDebug("TFError| error configuring host TLS, err: %v", err)
+			return nil, err
 		}
 
 		reconObj, err := reconimpladmin.NewEx(storageSetting)

@@ -13,7 +13,7 @@
 #
 
 data "hitachi_vsp_one_storage" "s12345" {
-  serial = 12345
+  serial = var.serial_number
   with_estimated_configurable_capacities = true
 }
 

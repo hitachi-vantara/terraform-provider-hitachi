@@ -28,7 +28,7 @@ VSP Storage Dynamic Pool: returns specific dynamic pool information
 #
 
 data "hitachi_vsp_dynamic_pool" "dynamicpool" {
-  serial  = 12345
+  serial  = var.serial_number
   pool_id = 45
   # or
   # pool_name = "testPool"

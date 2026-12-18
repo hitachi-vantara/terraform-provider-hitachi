@@ -166,11 +166,11 @@ func CheckResponseAndWaitForJob(storageSetting model.StorageDeviceSettings, resJ
 		return job, nil
 	}
 
-	// for multiple jobs
+	// for multiple jobs - use optimized bulk status polling
 	if pjobResponse.JobID == 0 && len(pjobResponse.MultipleJobs) > 0 {
-		aggregatedJobResponse, err := WaitForMultipleJobsToComplete(storageSetting, pjobResponse.MultipleJobs)
+		aggregatedJobResponse, err := WaitForMultipleJobsToCompleteBulk(storageSetting, pjobResponse.MultipleJobs)
 		if err != nil {
-			log.WriteDebug("TFError| error in WaitForMultipleJobsToComplete call, err: %v", err)
+			log.WriteDebug("TFError| error in WaitForMultipleJobsToCompleteBulk call, err: %v", err)
 			return aggregatedJobResponse, err
 		}
 
@@ -309,6 +309,34 @@ func WaitForJobToComplete(storageSetting model.StorageDeviceSettings, jobRespons
 	return jobResult.Status, jobResult, nil
 }
 
+// WaitForMultipleJobsToCompleteBulk polls multiple job statuses efficiently using bulk GET
+// This replaces the parallel goroutine approach with a single bulk query per poll cycle
+// Automatically cleans up command status resources on completion
+func WaitForMultipleJobsToCompleteBulk(storageSetting model.StorageDeviceSettings, jobIds []int) (*model.JobResponse, error) {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	apiTimeoutSec := getApiTimeoutSec()
+	maxRetry := calculateMaxRetryCount(apiTimeoutSec)
+
+	log.WriteDebug("APITimeout=%v MAX_RETRY_COUNT=%v for %d jobs using bulk polling", apiTimeoutSec, maxRetry, len(jobIds))
+
+	jobResult, err := monitorBulkJobs(storageSetting, jobIds, maxRetry, log)
+	if err != nil {
+		log.WriteError(err)
+		return nil, err
+	}
+
+	if jobResult.Status != "normal" {
+		log.WriteDebug("TFDebug|Error! SSB code : %+v", jobResult.ErrorCode)
+		return jobResult, fmt.Errorf(jobResult.ErrorMessage)
+	}
+
+	log.WriteDebug("TFDebug|Async bulk jobs %v succeeded.", jobIds)
+	return jobResult, nil
+}
+
 func WaitForMultipleJobsToComplete(storageSetting model.StorageDeviceSettings, jobIds []int) (*model.JobResponse, error) {
 	log := commonlog.GetLogger()
 	log.WriteEnter()
@@ -438,4 +466,213 @@ func containsString(slice []string, str string) bool {
 		}
 	}
 	return false
+}
+
+// --- Bulk Command Status Functions ---
+
+// GetBulkCommandStatus queries multiple command statuses in a single request
+// Uses query parameter: GET /objects/command-status?ids=1,2,3
+func GetBulkCommandStatus(storageSetting model.StorageDeviceSettings, jobIds []int) ([]model.JobResponse, error) {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	if len(jobIds) == 0 {
+		return nil, fmt.Errorf("no job IDs provided")
+	}
+
+	// Convert job IDs to comma-separated string
+	ids := make([]string, len(jobIds))
+	for i, id := range jobIds {
+		ids[i] = strconv.Itoa(id)
+	}
+	idString := strings.Join(ids, ",")
+
+	headers, err := GetAuthTokenHeader(storageSetting.MgmtIP, storageSetting.Username, storageSetting.Password)
+	if err != nil {
+		log.WriteError(err)
+		return nil, err
+	}
+
+	url := GetUrl(storageSetting.MgmtIP, fmt.Sprintf("objects/command-status?ids=%s", idString))
+	log.WriteDebug("TFDebug| Querying bulk command status: %s", url)
+
+	resJSONString, err := utils.HTTPGet(url, &headers)
+	if err != nil {
+		log.WriteError(err)
+		return nil, err
+	}
+
+	log.WriteDebug("TFDebug|Bulk status response: %s", resJSONString)
+
+	// The API may return {"data": [...]} or a bare [...] array.
+	// Try array first; fall back to the {"data": [...]} wrapper.
+	var jobResponses []model.JobResponse
+	if err = json.Unmarshal([]byte(resJSONString), &jobResponses); err != nil {
+		var wrapped struct {
+			Data []model.JobResponse `json:"data"`
+		}
+		if err2 := json.Unmarshal([]byte(resJSONString), &wrapped); err2 != nil {
+			log.WriteDebug("TFError| error unmarshaling bulk response: %v", err)
+			return nil, fmt.Errorf("failed to unmarshal bulk command status response: %w", err)
+		}
+		jobResponses = wrapped.Data
+	}
+
+	return jobResponses, nil
+}
+
+// DeleteCommandStatus deletes command status resources after completion
+// Uses query parameter: DELETE /objects/command-status?ids=1,2,3
+func DeleteCommandStatus(storageSetting model.StorageDeviceSettings, jobIds []int) error {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	if len(jobIds) == 0 {
+		return nil // Nothing to delete
+	}
+
+	// Convert job IDs to comma-separated string
+	ids := make([]string, len(jobIds))
+	for i, id := range jobIds {
+		ids[i] = strconv.Itoa(id)
+	}
+	idString := strings.Join(ids, ",")
+
+	headers, err := GetAuthTokenHeader(storageSetting.MgmtIP, storageSetting.Username, storageSetting.Password)
+	if err != nil {
+		log.WriteError(err)
+		log.WriteDebug("TFError| error in GetAuthTokenHeader call, err: %v", err)
+		return err
+	}
+
+	url := GetUrl(storageSetting.MgmtIP, fmt.Sprintf("objects/command-status?ids=%s", idString))
+	log.WriteDebug("TFDebug| Deleting bulk command status: %s", url)
+
+	_, err = utils.HTTPDelete(url, &headers)
+	if err != nil {
+		log.WriteDebug("TFWarn| error deleting command status (non-fatal): %v", err)
+		// Log warning but don't fail - cleanup is best-effort
+		return nil
+	}
+
+	log.WriteInfo("TFInfo| Successfully deleted %d command status resources", len(jobIds))
+	return nil
+}
+
+// monitorBulkJobs polls command statuses efficiently in bulk
+// Uses single GET request per poll cycle instead of individual requests
+func monitorBulkJobs(storageSetting model.StorageDeviceSettings, jobIds []int, maxRetry int, log commonlog.ILogger) (*model.JobResponse, error) {
+	if len(jobIds) == 0 {
+		return nil, fmt.Errorf("no job IDs provided")
+	}
+
+	retryCount := 1
+	waitTime := firstWaitTime
+	var allResponses []model.JobResponse
+	allCompleted := false
+
+	for !allCompleted {
+		if retryCount > maxRetry {
+			// Best effort cleanup before timeout
+			_ = DeleteCommandStatus(storageSetting, jobIds)
+			return nil, fmt.Errorf("Timeout Error! Bulk jobs were not completed within timeout. Job IDs: %v", jobIds)
+		}
+
+		log.WriteDebug("Bulk monitor attempt=%d | waitTime=%v | jobIds=%v", retryCount, waitTime, jobIds)
+		time.Sleep(time.Duration(waitTime) * time.Second)
+
+		jobResponses, err := GetBulkCommandStatus(storageSetting, jobIds)
+		if err != nil {
+			return nil, fmt.Errorf("failed to query bulk command status: %w", err)
+		}
+
+		allResponses = jobResponses
+		allCompleted = true
+
+		// Check if all jobs have completed
+		for _, resp := range jobResponses {
+			if resp.Progress != "completed" {
+				allCompleted = false
+				break
+			}
+		}
+
+		if !allCompleted {
+			if waitTime*2 < maxWaitTime {
+				waitTime *= 2
+			} else {
+				waitTime = maxWaitTime
+			}
+		}
+		retryCount++
+	}
+
+	// All jobs completed - aggregate results and cleanup
+	aggregated := aggregateBulkResults(allResponses, jobIds)
+
+	// Best effort cleanup
+	_ = DeleteCommandStatus(storageSetting, jobIds)
+
+	return aggregated, nil
+}
+
+// aggregateBulkResults combines multiple job responses into a single aggregated response
+func aggregateBulkResults(jobResponses []model.JobResponse, jobIds []int) *model.JobResponse {
+	aggregated := &model.JobResponse{
+		Status:            "normal",
+		MultipleJobs:      jobIds,
+		Progress:          "completed",
+		AffectedResources: []string{},
+		OperationDetails:  []model.OperationDetail{},
+	}
+
+	var errorMessages []string
+	var errorResources []string
+	var uniqueSSB1s []string
+	var uniqueSSB2s []string
+
+	for _, resp := range jobResponses {
+		aggregated.AffectedResources = append(aggregated.AffectedResources, resp.AffectedResources...)
+		aggregated.OperationDetails = append(aggregated.OperationDetails, resp.OperationDetails...)
+
+		if resp.Status != "normal" {
+			aggregated.Status = "error"
+
+			if resp.ErrorMessage != "" && !containsString(errorMessages, resp.ErrorMessage) {
+				errorMessages = append(errorMessages, resp.ErrorMessage)
+			}
+			if resp.ErrorResource != "" && !containsString(errorResources, resp.ErrorResource) {
+				errorResources = append(errorResources, resp.ErrorResource)
+			}
+			if resp.ErrorCode.SSB1 != "" && !containsString(uniqueSSB1s, resp.ErrorCode.SSB1) {
+				uniqueSSB1s = append(uniqueSSB1s, resp.ErrorCode.SSB1)
+			}
+			if resp.ErrorCode.SSB2 != "" && !containsString(uniqueSSB2s, resp.ErrorCode.SSB2) {
+				uniqueSSB2s = append(uniqueSSB2s, resp.ErrorCode.SSB2)
+			}
+		}
+	}
+
+	if aggregated.Status == "error" {
+		if len(jobResponses) > 0 {
+			aggregated.JobID = jobResponses[0].JobID
+		}
+
+		if len(uniqueSSB1s) > 0 || len(uniqueSSB2s) > 0 {
+			aggregated.ErrorCode = model.ErrorCode{
+				SSB1: strings.Join(uniqueSSB1s, ","),
+				SSB2: strings.Join(uniqueSSB2s, ","),
+			}
+		}
+		if len(errorMessages) > 0 {
+			aggregated.ErrorMessage = strings.Join(errorMessages, "; ")
+		}
+		if len(errorResources) > 0 {
+			aggregated.ErrorResource = strings.Join(errorResources, "; ")
+		}
+	}
+
+	return aggregated
 }

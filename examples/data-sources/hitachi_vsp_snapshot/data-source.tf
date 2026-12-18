@@ -20,7 +20,7 @@
 #####################
 # Example: Group Search
 data "hitachi_vsp_snapshot" "snapshot1" {
-  serial              = 12345
+  serial              = var.serial_number
   snapshot_group_name = "groupname"
   pvol_ldev_id        = 281
   # or
@@ -38,7 +38,7 @@ output "snapshot1_count" {
 #####################
 # Example: Pair Search
 data "hitachi_vsp_snapshot" "snapshot2" {
-  serial       = 12345
+  serial       = var.serial_number
   pvol_ldev_id = 281
   # or
   # pvol_ldev_id_hex = "0X119"
@@ -56,7 +56,7 @@ output "snapshot2_count" {
 #####################
 # Example: P-VOL Search
 data "hitachi_vsp_snapshot" "snapshot3" {
-  serial       = 12345
+  serial       = var.serial_number
   pvol_ldev_id = 281
   # or
   # pvol_ldev_id_hex = "0X119"
@@ -73,7 +73,7 @@ output "snapshot3_count" {
 #####################
 # Example: S-VOL Search
 data "hitachi_vsp_snapshot" "snapshot4" {
-  serial       = 12345
+  serial       = var.serial_number
   svol_ldev_id = 100
   # or
   # svol_ldev_id_hex = "0X40"

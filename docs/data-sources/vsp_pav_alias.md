@@ -35,7 +35,7 @@ VSP PAV Alias: The following request obtains information about PAV aliases.
 #
 
 data "hitachi_vsp_pav_alias" "all_pav_aliases" {
-  serial = 12345
+  serial = var.serial_number
 }
 
 output "all_pav_aliases" {
@@ -44,7 +44,7 @@ output "all_pav_aliases" {
 
 # Filter by CU number
 # data "hitachi_vsp_pav_alias" "cu2_pav_aliases" {
-#   serial    = 12345
+#   serial    = var.serial_number
 #   cu_number = 2
 # }
 #

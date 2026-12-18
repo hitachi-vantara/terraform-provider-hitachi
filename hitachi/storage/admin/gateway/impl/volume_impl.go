@@ -165,3 +165,64 @@ func (psm *adminStorageManager) UpdateVolumeReductionSettings(volumeID int, para
 	log.WriteInfo("Successfully triggered capacity reduction setting update for volume ID %d", volumeID)
 	return nil
 }
+
+// ---- Bulk volume gateway methods ----
+
+func (psm *adminStorageManager) BulkDeleteVolumes(params model.BulkDeleteVolumesParams) (*model.JobResponse, error) {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	log.WriteInfo("Bulk deleting %d volumes on %s", len(params.VolumeIds), psm.storageSetting.MgmtIP)
+	resJSON, err := httpmethod.PostCallAsync(psm.storageSetting, "objects/volumes/actions/delete/invoke", params)
+	if err != nil {
+		return nil, err
+	}
+	return httpmethod.CheckResponseAndWaitForJob(psm.storageSetting, resJSON)
+}
+
+func (psm *adminStorageManager) BulkEditVolumeNicknames(params model.BulkEditVolumeNicknamesParams) error {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	log.WriteInfo("Bulk editing nicknames for %d volumes on %s", len(params), psm.storageSetting.MgmtIP)
+	_, err := httpmethod.PostCall(psm.storageSetting, "objects/volumes/actions/edit-nicknames/invoke", params)
+	return err
+}
+
+func (psm *adminStorageManager) BulkEditVolumeAluaSettings(params model.BulkEditVolumeAluaParams) error {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	log.WriteInfo("Bulk editing ALUA settings for %d volumes (%s) on %s", len(params.VolumeIds), params.AluaSetting, psm.storageSetting.MgmtIP)
+	_, err := httpmethod.PostCall(psm.storageSetting, "objects/volumes/actions/edit-alua-settings/invoke", params)
+	return err
+}
+
+func (psm *adminStorageManager) BulkEditVolumeSavingSettings(params model.BulkEditVolumeSavingParams) (*model.JobResponse, error) {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	log.WriteInfo("Bulk editing saving settings for %d volumes on %s", len(params.VolumeIds), psm.storageSetting.MgmtIP)
+	resJSON, err := httpmethod.PostCallAsync(psm.storageSetting, "objects/volumes/actions/edit-saving-settings/invoke", params)
+	if err != nil {
+		return nil, err
+	}
+	return httpmethod.CheckResponseAndWaitForJob(psm.storageSetting, resJSON)
+}
+
+func (psm *adminStorageManager) BulkDisconnectVolumeServerConnections(params model.BulkDisconnectVolumeServerConnectionsParams) (*model.JobResponse, error) {
+	log := commonlog.GetLogger()
+	log.WriteEnter()
+	defer log.WriteExit()
+
+	log.WriteInfo("Bulk disconnecting %d volume-server pairs on %s", len(params), psm.storageSetting.MgmtIP)
+	resJSON, err := httpmethod.PostCallAsync(psm.storageSetting, "objects/volume-server-connections/actions/disconnect/invoke", params)
+	if err != nil {
+		return nil, err
+	}
+	return httpmethod.CheckResponseAndWaitForJob(psm.storageSetting, resJSON)
+}

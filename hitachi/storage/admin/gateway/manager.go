@@ -19,6 +19,13 @@ type AdminStorageManager interface {
 	UpdateVolumeNickname(volumeID int, params model.UpdateVolumeNicknameParams) error
 	UpdateVolumeReductionSettings(volumeID int, params model.UpdateVolumeReductionParams) error
 
+	// Bulk volume operations
+	BulkDeleteVolumes(params model.BulkDeleteVolumesParams) (*model.JobResponse, error)
+	BulkEditVolumeNicknames(params model.BulkEditVolumeNicknamesParams) error
+	BulkEditVolumeAluaSettings(params model.BulkEditVolumeAluaParams) error
+	BulkEditVolumeSavingSettings(params model.BulkEditVolumeSavingParams) (*model.JobResponse, error)
+	BulkDisconnectVolumeServerConnections(params model.BulkDisconnectVolumeServerConnectionsParams) (*model.JobResponse, error)
+
 	GetVolumeServerConnections(params model.GetVolumeServerConnectionsParams) (*model.VolumeServerConnectionsResponse, error)
 	GetOneVolumeServerConnection(volumeId, serverId int) (*model.VolumeServerConnectionDetail, error)
 	AttachVolumeToServers(params model.AttachVolumeServerConnectionParam) (string, error)
@@ -28,6 +35,10 @@ type AdminStorageManager interface {
 	GetAdminServerList(params model.AdminServerListParams) (*model.AdminServerListResponse, error)
 	GetAdminServerInfo(serverID int) (*model.AdminServerInfo, error)
 	CreateAdminServer(params model.CreateAdminServerParams) error
+	CreateAdminServers(params model.CreateAdminServersParams) (*model.JobResponse, error)
+	AddAdminServerHBAsBulk(params model.AddServerHbaBulkParams) (*model.JobResponse, error)
+	AddAdminServerPathsBulk(params model.AddServerPathBulkParams) (*model.JobResponse, error)
+	RemoveAdminServerPathsBulk(params model.RemoveServerPathBulkParams) (*model.JobResponse, error)
 	UpdateAdminServer(serverID int, params model.UpdateAdminServerParams) error
 	DeleteAdminServer(serverID int, params model.DeleteAdminServerParams) error
 

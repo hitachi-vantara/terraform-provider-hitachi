@@ -13,7 +13,7 @@
 #
 
 data "hitachi_vsp_volume" "volume" {
-  serial  = 12345
+  serial  = var.serial_number
   ldev_id = 281
   # or
   # ldev_id_hex = "0X119"

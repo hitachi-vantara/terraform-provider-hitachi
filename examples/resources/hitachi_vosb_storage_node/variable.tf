@@ -15,3 +15,8 @@ variable "setup_user_password" {
   type        = string
   sensitive   = true
 }
+
+variable "vosb_address" {
+  type        = string
+  description = "Address of the VSP One SDS Block system."
+}

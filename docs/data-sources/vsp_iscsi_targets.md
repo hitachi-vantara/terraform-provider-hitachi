@@ -30,7 +30,7 @@ VSP Storage ISCSI Targets: The following request gets information about iSCSI ta
 #
 
 data "hitachi_vsp_iscsi_targets" "iscsitargets" {
-  serial   = 12345
+  serial   = var.serial_number
   port_ids = ["CL5-A", "CL4-C", "CL7-B"]
 }
 

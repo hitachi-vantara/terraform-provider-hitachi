@@ -39,7 +39,7 @@ output "imported_iscsi_chap_user_id" {
 // - `chap_user_password` is write-only. Leave it unset after import unless you intend to change/reset it.
 
 resource "hitachi_vsp_iscsi_chap_user" "my_iscsi_initiator_chap_user3" {
-  serial              = 12345
+  serial              = var.serial_number
   port_id             = "CL4-C"
   iscsi_target_number = 01
   chap_user_type      = "initiator"

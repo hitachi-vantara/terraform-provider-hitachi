@@ -32,7 +32,7 @@ VSP PAV LDEV: The following request assigns/unassigns alias LDEVs for a base LDE
 
 
 resource "hitachi_vsp_pav_ldev" "pav_ldev" {
-  serial         = 12345
+  serial         = var.serial_number
   base_ldev_id   = 100
   alias_ldev_ids = [101, 102]
 }

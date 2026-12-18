@@ -20,6 +20,13 @@ type AdminStorageManager interface {
 	UpdateVolumeNickname(volumeID int, params gwymodel.UpdateVolumeNicknameParams) error
 	UpdateVolumeReductionSettings(volumeID int, params gwymodel.UpdateVolumeReductionParams) error
 
+	// Bulk volume operations
+	BulkDeleteVolumes(params gwymodel.BulkDeleteVolumesParams) (*gwymodel.JobResponse, error)
+	BulkEditVolumeNicknames(params gwymodel.BulkEditVolumeNicknamesParams) error
+	BulkEditVolumeAluaSettings(params gwymodel.BulkEditVolumeAluaParams) error
+	BulkEditVolumeSavingSettings(params gwymodel.BulkEditVolumeSavingParams) (*gwymodel.JobResponse, error)
+	BulkDisconnectVolumeServerConnections(params gwymodel.BulkDisconnectVolumeServerConnectionsParams) (*gwymodel.JobResponse, error)
+
 	GetVolumeServerConnections(params gwymodel.GetVolumeServerConnectionsParams) (*gwymodel.VolumeServerConnectionsResponse, error)
 	GetOneVolumeServerConnection(volumeId, serverId int) (*gwymodel.VolumeServerConnectionDetail, error)
 	AttachVolumeToServers(params gwymodel.AttachVolumeServerConnectionParam) (string, error)
@@ -35,6 +42,10 @@ type AdminStorageManager interface {
 	GetAdminServerList(params gwymodel.AdminServerListParams) (*gwymodel.AdminServerListResponse, error)
 	GetAdminServerInfo(serverID int) (*gwymodel.AdminServerInfo, error)
 	CreateAdminServer(params gwymodel.CreateAdminServerParams) error
+	CreateAdminServers(params gwymodel.CreateAdminServersParams) (*gwymodel.JobResponse, error)
+	AddAdminServerHBAsBulk(params gwymodel.AddServerHbaBulkParams) (*gwymodel.JobResponse, error)
+	AddAdminServerPathsBulk(params gwymodel.AddServerPathBulkParams) (*gwymodel.JobResponse, error)
+	RemoveAdminServerPathsBulk(params gwymodel.RemoveServerPathBulkParams) (*gwymodel.JobResponse, error)
 	UpdateAdminServer(serverID int, params gwymodel.UpdateAdminServerParams) error
 	DeleteAdminServer(serverID int, params gwymodel.DeleteAdminServerParams) error
 

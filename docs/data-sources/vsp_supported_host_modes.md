@@ -21,7 +21,7 @@ VSP Supported Host Modes: The following request obtains information about suppor
 #
 
 data "hitachi_vsp_supported_host_modes" "vsp_supported_host_modes" {
-  serial = 12345
+  serial = var.serial_number
 }
 
 output "vsp_supported_host_modes" {

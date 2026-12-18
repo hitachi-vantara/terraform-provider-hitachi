@@ -25,7 +25,7 @@ Datasource to show snapshots (Thin Image pairs) in snapshot groups in Hitachi VS
 
 #####################
 data "hitachi_vsp_snapshot_group" "snapshotgroup" {
-  serial              = 12345
+  serial              = var.serial_number
   snapshot_group_name = "snapshotgroupname"
 }
 

@@ -14,7 +14,7 @@
 
 
 resource "hitachi_vsp_storage_maintenance" "stop_formats" {
-  serial = 12345
+  serial = var.serial_number
   // This only stops format for NORMAL format type
   should_stop_all_volume_format = true
 }
